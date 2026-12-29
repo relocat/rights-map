@@ -66,14 +66,27 @@
         "text": {"type": "string", "minLength": 1, "description": "The wording shown to readers."},
         "date": {"type": "string", "description": "YYYY-MM-DD, or YYYY-MM, of the source or of the day it was read. An official figure older than 12 months is stale."},
         "note": {"type": "string", "description": "How the source was read; caveats."},
-        "partial": {"type": "boolean", "description": "True when the source gives only a lower limit (more than lo months)."},
+        "partial": {"type": "boolean", "description": "True when the source gives only a lower limit (more than lo months). Carries no hi."},
+        "upper_only": {"type": "boolean", "description": "True when the source gives only an upper limit (up to hi months). Needs hi, carries no lo, and is not partial."},
         "stale_exempt": {"type": "boolean", "description": "True for an official figure that cannot go out of date."},
         "n": {"type": "integer", "minimum": 0, "description": "Number of reports behind a community figure; at least 5 to be published."},
         "range": {"type": "string", "description": "For a community figure, iqr: the 25th to 75th percentile."},
         "evidence": {"type": "array", "items": {"type": "string"}, "description": "Ids of the evidence entries of this authority that support the figure; required for official."}
       },
-      "if": {"properties": {"src": {"not": {"const": "none"}}}},
-      "then": {"required": ["lo", "text", "date"]}
+      "allOf": [
+        {
+          "if": {"properties": {"src": {"not": {"const": "none"}}}},
+          "then": {"required": ["text", "date"], "anyOf": [{"required": ["lo"]}, {"properties": {"upper_only": {"const": true}}, "required": ["upper_only"]}]}
+        },
+        {
+          "if": {"properties": {"upper_only": {"const": true}}, "required": ["upper_only"]},
+          "then": {"required": ["hi"], "not": {"anyOf": [{"required": ["lo"]}, {"properties": {"partial": {"const": true}}, "required": ["partial"]}]}}
+        },
+        {
+          "if": {"properties": {"partial": {"const": true}}, "required": ["partial"]},
+          "then": {"not": {"required": ["hi"]}}
+        }
+      ]
     },
     "community": {
       "type": "object",

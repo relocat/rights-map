@@ -21,7 +21,8 @@
    Tokens
    ============================================================ */
 
-.rm-root {
+/* The footer dock lives outside the map root (it keeps the page footer landmark), so it carries the tokens too. */
+.rm-root, .rm-site-dock {
   /* Ink and lines (site tokens) */
   --rm-ink: var(--text-primary);
   --rm-ink-2: var(--text-secondary);
@@ -98,12 +99,58 @@
   --rm-radius-small: 6px;
   --rm-radius-pill: 999px;
   --rm-touch-target: 44px;
+  --rm-switch-width: 44px;
+  --rm-switch-height: 26px;
+  --rm-switch-thumb-inset: 3px;
+  --rm-slider-height: var(--rm-touch-target);
+  --rm-slider-thumb-size: 22px;
+  --rm-slider-track-height: 4px;
+  /* Room for two label lines: the last label ("B2 or higher") wraps instead of running into the stop before it. */
+  --rm-slider-stops-height: 36px;
+  --rm-slider-stops-lift: 10px;
+  --rm-slider-end-label-max-width: 4.5em;
+  --rm-icon-sm: 14px;
+  --rm-icon-md: 1.5em;
   /* Wide enough for the placeholder "until MM/YYYY" (13 characters) so it is never cut. */
-  --rm-month-input-min-width: 13ch;
+  /* Wide enough for the whole placeholder "until MM/YYYY" (13 characters) inside the field's padding and border. */
+  --rm-month-placeholder-chars: 13;
+  --rm-month-input-min-width: calc(var(--rm-month-placeholder-chars) * 1ch + 2 * var(--rm-space-2) + 2 * var(--rm-border-width));
+  /* The compact month line under a switch: the field at its minimum width, the Save button and the gap between. */
+  --rm-month-entry-width: calc(var(--rm-month-input-min-width) + var(--rm-touch-target) + var(--rm-space-1));
+  /* Fixed column for the state text of a switch ("Not answered", "Not possible": the longest, 12 characters, about 11ch of this font) and
+     for the current option of a slider, so a change of state never changes a label's width or wrap. Pinned
+     against the rules' longest state label by tests/js/rights_map/stable-rows.test.mjs. */
+  --rm-state-text-width: 11ch;
+  --rm-gain-font-size: 11px;
+  --rm-gain-line-height: 1.3;
+  --rm-gain-padding-block: 2px;
+  --rm-gain-padding-inline: 6px;
+  --rm-badge-small-padding-block: 3px;
+  /* "+N now" never exceeds 7 characters ("+99 now"); the slider's title-line slot is that wide in the badge's own
+     (monospace) font plus its padding, so a badge appearing or changing its number moves nothing. */
+  --rm-gain-max-chars: 7;
+  --rm-gain-slot-width: calc(var(--rm-gain-max-chars) * 1ch + 2 * var(--rm-gain-padding-inline));
+  /* Height of a badge: what a lever switch row reserves under its state text (inside the row's 44px touch height). */
+  --rm-gain-height: calc(var(--rm-gain-font-size) * var(--rm-gain-line-height) + 2 * var(--rm-gain-padding-block));
+  /* The "Answer N more questions" / "All set" line: this many text lines high, in both states. */
+  --rm-prompt-lines: 1;
+  --rm-prompt-dot-size: 8px;
+  /* One vertical gap between the rows of a group and the prompt line, on every topic. */
+  --rm-row-gap: var(--rm-space-2);
+  /* A chip of a chosen citizenship: the height of a switch, not a full touch-target pill. */
+  --rm-chip-height: var(--rm-switch-height);
+  --rm-chip-gap: 6px;
+  /* Smallest hit area of a small control (WCAG 2.5.8): the chip's remove button. */
+  --rm-min-hit-size: 24px;
+  /* Space between two blocks of the card (the citizenship field and the topic list). */
+  --rm-block-gap: var(--rm-space-4);
   --rm-card-width: 360px;
   --rm-privacy-panel-width: 360px;
+  --rm-site-links-panel-width: 480px;
   --rm-pill-icon-size: 16px;
-  /* Always reserved under the passport row, so a message appearing never moves what is below. */
+  --rm-motion-fast: 0.15s;
+  --rm-rotate-half-turn: 180deg;
+  /* Reserved under every date or year entry (always built), so a message appearing never moves what is below. */
   --rm-message-min-height: 24px;
   /* Stacking layers, lowest first. The top bar and its popover sit above every card and the phone sheet. */
   --rm-z-map-labels: 1;
@@ -114,7 +161,6 @@
   --rm-z-topbar: 7;
   --rm-z-popover: 8;
   --rm-card-top: 96px;
-  --rm-finder-height: 60px;
   --rm-gutter: 16px;
   /* Fallback until ui-map publishes the measured --rm-dock-height of the legend block. */
   --rm-dock-height: 112px;
@@ -130,6 +176,7 @@
   --rm-space-3: 12px;
   --rm-space-4: 16px;
   --rm-space-5: 20px;
+  --rm-line-height-tight: 1.35;
   --rm-text-xs: 12px;
   --rm-text-sm: 13px;
   --rm-text-md: 14px;
@@ -165,14 +212,14 @@
 }
 
 @supports (height: 1dvh) {
-  .rm-root { --rm-phone-sheet-height: 42dvh; }
+  .rm-root, .rm-site-dock { --rm-phone-sheet-height: 42dvh; }
 }
 
 /* ============================================================
    Dark theme: same two selectors as the host page's theme tokens
    ============================================================ */
 
-:root[data-theme="dark"] .rm-root {
+:root[data-theme="dark"] .rm-root, :root[data-theme="dark"] .rm-site-dock {
   --rm-color-scheme: dark;
   --rm-primary: var(--brand);
   --rm-primary-ink: var(--rm-brand-ink);
@@ -210,7 +257,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .rm-root {
+  :root:not([data-theme="light"]) .rm-root, :root:not([data-theme="light"]) .rm-site-dock {
     --rm-color-scheme: dark;
   --rm-primary: var(--brand);
   --rm-primary-ink: var(--rm-brand-ink);
@@ -275,9 +322,9 @@ body:has(.rm-root) .top { position: static; }
 .rm-root *, .rm-root *::before, .rm-root *::after { box-sizing: border-box; }
 .rm-root a { color: var(--rm-link); }
 .rm-root a:hover { color: var(--rm-link-hover); }
-.rm-root :focus-visible { outline: 3px solid var(--rm-focus); outline-offset: 2px; }
+.rm-root :focus-visible, .rm-site-dock :focus-visible { outline: 3px solid var(--rm-focus); outline-offset: 2px; }
 .rm-root [hidden] { display: none !important; }
-.rm-root button, .rm-root select, .rm-root input { font: inherit; }
+.rm-root button, .rm-root select, .rm-root input, .rm-site-dock button { font: inherit; }
 .rm-mono { font-family: var(--font-mono); }
 .rm-visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -296,6 +343,14 @@ body:has(.rm-root) .top { position: static; }
   border-radius: 14px; box-shadow: var(--rm-shadow-bar);
 }
 .rm-title { margin: 0; font-size: 18px; font-weight: var(--rm-weight-heavy); }
+/* "Imprint · Privacy": permanently visible legal links (section 5 DDG, Art. 12(1) GDPR), outside the footer panel. Before
+   the map script runs (or if it fails) they sit at the top of the map; the title bar then adopts them. */
+.rm-legal-strip {
+  position: relative; z-index: var(--rm-z-topbar); display: inline-flex; align-items: center; gap: var(--rm-space-1);
+  margin: var(--rm-gutter); padding: var(--rm-space-1) var(--rm-space-2); border-radius: var(--rm-radius-control);
+  background: var(--rm-surface-bar); font-size: var(--rm-text-sm); white-space: nowrap;
+}
+.rm-topbar .rm-legal-strip { position: static; margin: 0 0 0 auto; padding: 0; background: none; }
 .rm-topbar-notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rm-space-2); }
 .rm-pill {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--rm-space-3);
@@ -324,19 +379,20 @@ body:has(.rm-root) .top { position: static; }
 .rm-wizard, .rm-detail {
   position: absolute; z-index: var(--rm-z-cards); top: var(--rm-card-top); width: var(--rm-card-width);
   max-width: calc(100% - 2 * var(--rm-gutter)); overflow-y: auto;
+  /* A card that scrolls keeps the scroll to itself: reaching its end must not scroll the page or the map behind it. */
+  overscroll-behavior: contain;
   padding: var(--rm-space-5); background: var(--rm-surface); border: 1px solid var(--rm-line);
   border-radius: var(--rm-radius-card); box-shadow: var(--rm-shadow-card);
 }
-.rm-wizard { left: var(--rm-gutter); max-height: calc(100% - var(--rm-card-top) - var(--rm-gutter)); }
+.rm-wizard { left: var(--rm-gutter); max-height: calc(100% - var(--rm-card-top) - var(--rm-gutter)); padding: var(--rm-space-3); }
 .rm-detail {
   right: var(--rm-gutter); z-index: var(--rm-z-detail);
-  top: calc(var(--rm-card-top) + var(--rm-finder-height) + var(--rm-space-3));
-  max-height: calc(100% - var(--rm-card-top) - var(--rm-finder-height) - var(--rm-space-3) - var(--rm-legend-reserve) - var(--rm-touch-target) - var(--rm-space-4));
+  top: var(--rm-card-top);
+  max-height: calc(100% - var(--rm-card-top) - var(--rm-legend-reserve) - var(--rm-touch-target) - var(--rm-space-4));
 }
 
-/* The cluster is only a DOM group (keyboard order: map, finder, legend, detail): its finder card and
-   legend block position themselves against the root, so the finder can sit above the detail card
-   while the legend stays at the bottom. */
+/* The cluster is only a DOM group (keyboard order: map, legend, result): its legend block positions
+   itself against the root, so the legend can stay at the bottom while the result card sits at the top. */
 .rm-finder-cluster { display: contents; }
 .rm-legend-block {
   position: absolute; z-index: var(--rm-z-cards); right: var(--rm-gutter); bottom: var(--rm-gutter);
@@ -345,6 +401,7 @@ body:has(.rm-root) .top { position: static; }
   pointer-events: none;
 }
 .rm-legend-block > * { pointer-events: auto; }
+
 
 /* ============================================================
    Map marks
@@ -446,12 +503,48 @@ body:has(.rm-root) .top { position: static; }
   position: absolute; z-index: var(--rm-z-cards); right: var(--rm-gutter); bottom: var(--rm-legend-reserve);
   display: flex; gap: var(--rm-space-1);
 }
+/* Site links: the page footer, floated over the map as a panel and opened by an arrow button left of the zoom group,
+   on the same line, so it overlaps neither the zoom buttons nor the legend block below nor the result card above.
+   Both are fixed to the window: the footer stays outside the map root (a page footer landmark, not main content),
+   and the map fills the window exactly, so window and map corners are the same. Until the script hides it the
+   footer is simply shown, so its links never depend on the app starting. */
+.rm-site-links-button {
+  position: fixed; z-index: var(--rm-z-cards); bottom: var(--rm-legend-reserve);
+  right: calc(var(--rm-gutter) + var(--rm-zoom-group-width) + var(--rm-space-2));
+}
+.rm-site-links-icon { transition: transform var(--rm-motion-fast); }
+.rm-site-links-button[aria-expanded="true"] .rm-site-links-icon { transform: rotate(var(--rm-rotate-half-turn)); }
+.rm-site-links {
+  position: fixed; z-index: var(--rm-z-popover); right: var(--rm-gutter);
+  bottom: calc(var(--rm-legend-reserve) + var(--rm-touch-target) + var(--rm-space-2));
+  width: max-content; max-width: min(var(--rm-site-links-panel-width), calc(100% - 2 * var(--rm-gutter)));
+  max-height: calc(100vh - var(--rm-site-header-height) - var(--rm-card-top) - var(--rm-legend-reserve));
+  max-height: calc(100dvh - var(--rm-site-header-height) - var(--rm-card-top) - var(--rm-legend-reserve));
+  overflow-y: auto;
+  padding: var(--rm-space-4); background: var(--rm-panel-bg); border: 1px solid var(--rm-line);
+  border-radius: var(--rm-radius-card); box-shadow: var(--rm-shadow-card);
+}
+.rm-site-links[hidden] { display: none; }
+.rm-site-links .site-footer { padding: 0; border: 0; background: transparent; }
+.rm-site-links .site-footer .wrap { display: flex; flex-direction: column; align-items: flex-start; max-width: none; margin: 0; padding: 0; gap: var(--rm-space-3); }
+/* The site footer's tertiary grey is 2.9:1 on this grey panel; the secondary text colour clears 4.5:1 in both themes. */
+.rm-site-links .site-footer .footer-attribution { color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .rm-site-links-icon { transition: none; } }
+/* Tablet widths: the zoom buttons move into the middle column, beside the result card, so the card runs down
+   to just above the legend instead of stopping above the buttons. The legend stays where it is: in the narrow
+   middle column it would wrap tall and cover the map. */
+@media (min-width: 721px) and (max-width: 1199px) {
+  .rm-zoom-controls { right: calc(var(--rm-card-width) + 2 * var(--rm-gutter)); }
+  .rm-site-links-button { right: calc(var(--rm-card-width) + 2 * var(--rm-gutter) + var(--rm-zoom-group-width) + var(--rm-space-2)); }
+  .rm-detail { max-height: calc(100% - var(--rm-card-top) - var(--rm-legend-reserve) - var(--rm-space-3)); }
+}
 .rm-map-button {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--rm-touch-target); height: var(--rm-touch-target); padding: 0;
   border: var(--rm-border-width) solid var(--rm-control-border); border-radius: var(--rm-radius-control);
   background: var(--rm-surface); color: var(--rm-ink); font-size: var(--rm-text-xl); line-height: 1; cursor: pointer;
 }
+.rm-icon-fill { fill: currentColor; }
 .rm-icon-stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rm-map-message {
   position: absolute; inset: 0; z-index: var(--rm-z-map-labels); display: flex; flex-direction: column;
@@ -491,50 +584,71 @@ body:has(.rm-root) .top { position: static; }
    ============================================================ */
 
 .rm-step-label { margin: 0; font-size: var(--rm-text-xs); font-weight: var(--rm-weight-bold); color: var(--rm-ink-3); }
-.rm-wizard-title { margin: var(--rm-space-1) 0; font-size: var(--rm-text-xl); font-weight: var(--rm-weight-heavy); letter-spacing: -0.01em; }
-.rm-intro { margin: 0 0 var(--rm-space-4); font-size: var(--rm-text-md); color: var(--rm-ink-2); }
+.rm-wizard-title { margin: 0 0 var(--rm-space-1); font-size: var(--rm-text-xl); font-weight: var(--rm-weight-heavy); letter-spacing: -0.01em; }
+.rm-intro { margin: 0 0 var(--rm-space-2); font-size: var(--rm-text-md); color: var(--rm-ink-2); }
 .rm-note { margin: var(--rm-space-1) 0 var(--rm-space-3); font-size: var(--rm-text-sm); color: var(--rm-ink-3); }
 .rm-topics { display: flex; flex-direction: column; gap: var(--rm-space-2); }
+.rm-vote-link { display: inline-block; margin-top: var(--rm-space-2); color: var(--rm-link); font-weight: var(--rm-weight-semibold); }
+.rm-vote-link:hover { color: var(--rm-link-hover); }
 .rm-topic {
   display: flex; align-items: center; justify-content: space-between; gap: var(--rm-space-3);
   width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; cursor: pointer;
   background: var(--rm-field-bg); color: var(--rm-ink);
   border: var(--rm-border-width) solid var(--rm-control-border); border-radius: 12px;
 }
-.rm-topic:hover { border-color: var(--rm-ink); }
+.rm-topic:not([aria-disabled="true"], .rm-topic-planned):hover { border-color: var(--rm-ink); }
 .rm-topic-planned { background: var(--rm-chip-bg); border-style: dashed; border-color: var(--rm-line); cursor: default; opacity: 0.75; }
-.rm-topic-planned:hover { border-color: var(--rm-line); }
 .rm-topic-text { display: flex; flex-direction: column; gap: 2px; }
 .rm-topic-text .rm-note { margin: 0; }
 .rm-topic-title { font-size: var(--rm-text-lg); font-weight: var(--rm-weight-bold); }
-.rm-badge-small { flex: 0 0 auto; padding: 3px var(--rm-space-2); border-radius: var(--rm-radius-small); font-size: 11px; font-weight: var(--rm-weight-bold); line-height: 1.3; }
+.rm-badge-small { flex: 0 0 auto; padding: var(--rm-badge-small-padding-block) var(--rm-space-2); border-radius: var(--rm-radius-small); font-size: var(--rm-gain-font-size); font-weight: var(--rm-weight-bold); line-height: var(--rm-gain-line-height); }
 .rm-badge-verified { background: var(--rm-privacy-bg); color: var(--rm-privacy-ink); }
 .rm-badge-draft { background: var(--rm-caveat-bg); color: var(--rm-caveat-ink); }
 .rm-badge-soon { background: var(--rm-soon-bg); color: var(--rm-ink-2); }
 .rm-badge-pilot { background: var(--rm-info-bg); color: var(--rm-ink); }
+/* A locked topic: still a focusable button, but muted and without the hover lift. */
+.rm-topic[aria-disabled="true"] { cursor: default; }
+.rm-topic[aria-disabled="true"] .rm-topic-title { color: var(--rm-ink-2); }
 
 .rm-link-button {
   min-height: var(--rm-touch-target); padding: 0 var(--rm-space-2); border: 0; border-radius: 8px;
   background: transparent; color: var(--rm-link); font-weight: var(--rm-weight-semibold); cursor: pointer;
 }
-.rm-back { display: inline-flex; align-items: center; gap: var(--rm-space-1); margin-left: calc(-1 * var(--rm-space-2)); color: var(--rm-ink-2); }
+/* The link keeps its full touch height; its lower half overlaps the (non-interactive) title below, so it costs no line. */
+.rm-back { display: inline-flex; align-items: center; gap: var(--rm-space-1); margin: 0 0 calc(-1 * var(--rm-space-2)) calc(-1 * var(--rm-space-2)); color: var(--rm-ink-2); }
 .rm-back-icon { flex: 0 0 auto; width: 1.25em; height: 1.25em; }
-.rm-answers, .rm-situation > .rm-group + .rm-group {
-  margin: var(--rm-space-5) calc(-1 * var(--rm-space-5)) 0; padding: var(--rm-space-4) var(--rm-space-5) 0;
+/* Header line: the ⋯ icon button sits beside the step-1 heading, or beside the Back link on step 2, without adding
+   height (its touch area overlaps the non-interactive lines above and below); an open menu floats over the card (see below). */
+.rm-title-row, .rm-back-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--rm-space-2); }
+.rm-title-row { margin-bottom: var(--rm-space-1); }
+.rm-title-row > .rm-wizard-title { flex: 1 1 0; min-width: 0; margin: 0; }
+.rm-back-row > .rm-answers-menu-button { margin-left: auto; }
+/* An open menu floats over the card under its button: an in-flow menu pushed the whole form down and back up. */
+.rm-title-row > .rm-answers-menu, .rm-back-row > .rm-answers-menu { position: absolute; z-index: var(--rm-z-popover); top: 100%; left: 0; right: 0; margin-top: 0; box-shadow: var(--rm-shadow-card); }
+.rm-answers-menu-button {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: var(--rm-touch-target); height: var(--rm-touch-target); margin-block: calc(-0.5 * var(--rm-touch-target));
+  /* Positioned, so the part of the touch area that overlaps the text above and below paints over it and takes the tap. */
+  position: relative; padding: 0; cursor: pointer; border: 0; border-radius: var(--rm-radius-control);
+  background: transparent; color: var(--rm-ink);
+}
+.rm-answers-menu-button:hover, .rm-answers-menu-button[aria-expanded="true"] { background: var(--rm-panel-bg); }
+.rm-answers-profile { width: 100%; margin-bottom: var(--rm-space-2); }
+.rm-answers-menu-icon { width: var(--rm-icon-md); height: var(--rm-icon-md); }
+.rm-answers-menu {
+  margin-top: var(--rm-space-2); padding: var(--rm-space-3); border: 1px solid var(--rm-line);
+  /* Opaque: the translucent card surface let the title under the floating menu show through. */
+  border-radius: var(--rm-radius-control); background: var(--rm-field-bg);
+}
+.rm-answers-menu[hidden] { display: none; }
+.rm-answers-menu > .rm-note { margin-top: 0; }
+.rm-situation > .rm-group + .rm-group {
+  margin: var(--rm-space-1) calc(-1 * var(--rm-space-3)) 0; padding: var(--rm-space-2) var(--rm-space-3) 0;
   border-top: 1px solid var(--rm-divider);
 }
-/* An inner panel, not a divider: the grey sets the shared profile apart from the per-topic answers. */
-.rm-profile {
-  margin: var(--rm-space-5) 0 0; padding: var(--rm-space-4);
-  background: var(--rm-panel-bg); border-radius: var(--rm-radius-control);
-}
-.rm-profile .rm-chip { background: var(--rm-field-bg); }
 .rm-situation > .rm-group:first-of-type { margin-top: 0; }
-.rm-profile-header { display: flex; align-items: center; justify-content: space-between; gap: var(--rm-space-2); }
-.rm-profile-title { display: flex; align-items: center; gap: var(--rm-space-2); margin: 0; font-size: 16px; font-weight: var(--rm-weight-bold); }
-.rm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.rm-chip { padding: var(--rm-space-1) 10px; border-radius: var(--rm-radius-pill); background: var(--rm-chip-bg); border: 1px solid var(--rm-line); font-size: var(--rm-text-sm); }
-.rm-profile-editor, .rm-group { display: flex; flex-direction: column; gap: 14px; }
+.rm-profile-editor { display: flex; flex-direction: column; gap: 14px; }
+.rm-group { display: flex; flex-direction: column; gap: var(--rm-row-gap); }
 .rm-tag {
   display: inline-flex; align-self: flex-start; padding: 2px 6px; border-radius: 5px;
   background: var(--rm-ink); color: var(--rm-on-ink); font-size: 10px; font-weight: var(--rm-weight-bold); line-height: 1.4;
@@ -545,9 +659,18 @@ body:has(.rm-root) .top { position: static; }
   margin: 0; font-size: var(--rm-text-xs); font-weight: var(--rm-weight-bold);
   text-transform: uppercase; letter-spacing: 0.08em; color: var(--rm-ink-3);
 }
-.rm-group > .rm-note { margin: 0; }
+.rm-group > .rm-note { margin: 0; line-height: var(--rm-line-height-tight); }
 .rm-fact { margin: 0; padding: 0; border: 0; min-width: 0; }
-.rm-fact-legend { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 0; font-size: var(--rm-text-md); font-weight: var(--rm-weight-semibold); }
+.rm-fact-legend { display: flex; align-items: center; gap: 6px; margin-bottom: var(--rm-space-1); padding: 0; font-size: var(--rm-text-md); font-weight: var(--rm-weight-semibold); }
+.rm-shared-icon { display: inline-flex; align-items: center; color: var(--rm-ink-3); }
+.rm-shared-icon-svg { width: var(--rm-icon-sm); height: var(--rm-icon-sm); }
+.rm-shared { margin: var(--rm-space-3) 0 0; }
+.rm-shared-answers { padding: var(--rm-space-3) var(--rm-space-4); background: var(--rm-panel-bg); border-radius: var(--rm-radius-control); }
+.rm-shared-summary { cursor: pointer; font-size: var(--rm-text-md); font-weight: var(--rm-weight-semibold); }
+.rm-shared-list { display: flex; flex-direction: column; gap: var(--rm-space-3); margin: var(--rm-space-3) 0; padding: 0; list-style: none; }
+.rm-shared-answer { display: flex; justify-content: space-between; gap: var(--rm-space-2); margin: 0; font-size: var(--rm-text-md); }
+.rm-shared-value { font-weight: var(--rm-weight-semibold); text-align: right; }
+.rm-shared-row .rm-note, .rm-shared-answers > .rm-note { margin: var(--rm-space-1) 0 0; }
 .rm-used-by { margin: 0 0 6px; font-size: var(--rm-text-xs); color: var(--rm-ink-3); }
 .rm-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .rm-option {
@@ -557,8 +680,79 @@ body:has(.rm-root) .top { position: static; }
   font-size: var(--rm-text-md); font-weight: var(--rm-weight-medium);
 }
 .rm-option[aria-pressed="true"] { background: var(--rm-primary); color: var(--rm-primary-ink); border-color: var(--rm-primary); }
-.rm-gain { padding: 2px 6px; border-radius: var(--rm-radius-small); background: var(--rm-ok); color: var(--rm-ok-ink); font-size: 11px; font-weight: var(--rm-weight-bold); line-height: 1.3; }
-.rm-month-entry { display: flex; flex: 1 1 0; align-items: center; gap: var(--rm-space-1); min-width: calc(var(--rm-month-input-min-width) + var(--rm-touch-target) + var(--rm-space-1)); }
+.rm-gain { padding: var(--rm-gain-padding-block) var(--rm-gain-padding-inline); white-space: nowrap; border-radius: var(--rm-radius-small); background: var(--rm-ok); color: var(--rm-ok-ink); font-size: var(--rm-gain-font-size); font-weight: var(--rm-weight-bold); line-height: var(--rm-gain-line-height); }
+.rm-switch-row { flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: var(--rm-space-2); }
+/* One line per switch: the label on the left, the switch with its state text (and the badge under it) on the right,
+   in fixed columns. The companion month entry (passport) is the compact line under that row; it is always there. */
+.rm-switch-field {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--rm-space-3);
+  grid-template-areas: "legend control" "used used" "companion companion" "message message";
+}
+.rm-switch-field > .rm-fact-legend { grid-area: legend; margin-bottom: 0; }
+.rm-switch-field > .rm-used-by { grid-area: used; margin: var(--rm-space-1) 0 0; }
+.rm-switch-field > .rm-switch-row { grid-area: control; }
+.rm-switch-field > .rm-month-entry { grid-area: companion; justify-self: start; width: var(--rm-month-entry-width); margin-top: var(--rm-space-1); }
+.rm-switch-field > .rm-month-message { grid-area: message; }
+.rm-switch {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: var(--rm-touch-target); min-height: var(--rm-touch-target);
+  padding: 0; cursor: pointer; background: none; border: 0;
+}
+.rm-switch-track {
+  position: relative; width: var(--rm-switch-width); height: var(--rm-switch-height);
+  border-radius: var(--rm-radius-pill); background: var(--rm-chip-bg); border: var(--rm-border-width) solid var(--rm-control-border);
+}
+.rm-switch[aria-checked="true"] .rm-switch-track { background: var(--rm-primary); border-color: var(--rm-primary); }
+.rm-switch-thumb {
+  position: absolute; top: 50%; left: var(--rm-switch-thumb-inset); height: calc(var(--rm-switch-height) - 2 * var(--rm-switch-thumb-inset) - 2 * var(--rm-border-width));
+  aspect-ratio: 1; border-radius: var(--rm-radius-pill); background: var(--rm-control-border); transform: translateY(-50%);
+}
+.rm-switch[aria-checked="true"] .rm-switch-thumb { left: auto; right: var(--rm-switch-thumb-inset); background: var(--rm-primary-ink); }
+/* The state text is centred on the switch; on a lever the badge has its own reserved line under it (see below), so
+   its appearing, vanishing or changing digits can move nothing. */
+.rm-switch-readout { display: flex; flex: 0 0 var(--rm-state-text-width); flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; min-height: var(--rm-touch-target); }
+/* One line: a state text that wrapped would change the row's look without moving any box the layout check sees. */
+.rm-switch-state { white-space: nowrap; font-size: var(--rm-text-md); font-weight: var(--rm-weight-medium); }
+/* A lever's badge has its own reserved line under the state text, inside the row's height, so it cannot spill into the next row. */
+.rm-switch-gain-slot { display: flex; justify-content: flex-end; min-height: var(--rm-gain-height); font-size: var(--rm-gain-font-size); }
+/* Not answered yet (facts marked start_unanswered): dashed track, muted state text, no implied "off". */
+.rm-switch-unanswered .rm-switch-track { border-style: dashed; }
+.rm-switch-unanswered .rm-switch-state { color: var(--rm-ink-3); }
+/* Milestone slider: the stops are zero-width anchors placed on the thumb's travel; label and badge hang off them. */
+.rm-slider-heading { flex-wrap: nowrap; }
+.rm-slider-label { min-width: 0; }
+/* The current option sits in the same fixed column as a switch's state text, so choosing a longer option never wraps the row. */
+.rm-slider-value { flex: 0 0 var(--rm-state-text-width); text-align: right; white-space: nowrap; font-size: var(--rm-text-md); font-weight: var(--rm-weight-medium); }
+/* The badge sits left of the value, in a slot of fixed width reserved on every slider that can ever show one; the slot pushes the value to the right edge, where it stays. */
+.rm-slider-gain-slot { display: flex; flex: 0 0 var(--rm-gain-slot-width); margin-inline-start: auto; font-size: var(--rm-gain-font-size); }
+.rm-slider-body { position: relative; padding: 0 var(--rm-space-5); }
+.rm-slider {
+  display: block; width: 100%; height: var(--rm-slider-height); margin: 0; padding: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.rm-slider::-webkit-slider-runnable-track { height: var(--rm-slider-track-height); border-radius: var(--rm-radius-pill); background: var(--rm-control-border); }
+.rm-slider::-moz-range-track { height: var(--rm-slider-track-height); border-radius: var(--rm-radius-pill); background: var(--rm-control-border); }
+.rm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: var(--rm-slider-thumb-size); height: var(--rm-slider-thumb-size); margin-top: calc((var(--rm-slider-track-height) - var(--rm-slider-thumb-size)) / 2);
+  border: 0; border-radius: var(--rm-radius-pill); background: var(--rm-primary);
+}
+.rm-slider::-moz-range-thumb { width: var(--rm-slider-thumb-size); height: var(--rm-slider-thumb-size); border: 0; border-radius: var(--rm-radius-pill); background: var(--rm-primary); }
+.rm-slider-stops { position: relative; height: var(--rm-slider-stops-height); margin: calc(-1 * var(--rm-slider-stops-lift)) 0 0; padding: 0; list-style: none; }
+.rm-slider-stop {
+  position: absolute; top: 0; width: 0; height: 0;
+  left: calc(var(--rm-slider-thumb-size) / 2 + var(--rm-stop-index) / var(--rm-stop-last) * (100% - var(--rm-slider-thumb-size)));
+}
+.rm-slider-stop-label {
+  position: absolute; top: 0; left: 0; transform: translateX(-50%); white-space: nowrap;
+  font-size: var(--rm-text-sm); color: var(--rm-ink-2);
+}
+/* The end labels lean inward so the longest ("B2 or higher") never leaves the card; the last one wraps so it
+   cannot run back over the stop before it. */
+.rm-slider-stop:first-child .rm-slider-stop-label { transform: translateX(calc(var(--rm-slider-thumb-size) / -2)); }
+.rm-slider-stop:last-child .rm-slider-stop-label {
+  transform: translateX(calc(-100% + var(--rm-slider-thumb-size) / 2)); width: max-content; max-width: var(--rm-slider-end-label-max-width);
+  white-space: normal; text-align: right;
+}
+.rm-month-entry { display: flex; flex: 1 1 0; align-items: center; gap: var(--rm-space-1); min-width: var(--rm-month-entry-width); }
 /* The card is narrow: with a month entry beside them the option buttons give up some padding so the month still reads in full. */
 .rm-options:has(.rm-month-entry) .rm-option { min-width: 0; padding: 0 var(--rm-space-3); }
 .rm-month-input { flex: 1 1 0; min-width: var(--rm-month-input-min-width); min-height: var(--rm-touch-target); padding: 0 var(--rm-space-2); border: var(--rm-border-width) solid var(--rm-control-border); border-radius: var(--rm-radius-control); background: var(--rm-field-bg); color: var(--rm-ink); }
@@ -568,12 +762,53 @@ body:has(.rm-root) .top { position: static; }
   border: 0; border-radius: var(--rm-radius-control); background: var(--rm-primary); color: var(--rm-primary-ink);
 }
 .rm-month-input { font-size: var(--rm-text-sm); }
-.rm-month-save:hover { background: var(--rm-primary-hover); }
+/* The year entry has the passport month entry's compact width, left aligned, not the card's whole width. */
+.rm-year-field .rm-month-entry { flex: 0 0 var(--rm-month-entry-width); }
+/* Citizenship: the step-1 field keeps its legend; a block gap separates it from the topic list. */
+.rm-citizenship-field { margin-bottom: var(--rm-block-gap); }
+/* The add select is on top at the field's full width; the chips wrap on their own line below it, so adding one moves nothing above them. */
+.rm-list-entry { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rm-space-2); }
+.rm-list-chips { display: flex; flex-wrap: wrap; gap: var(--rm-chip-gap); min-height: var(--rm-chip-height); margin: 0; padding: 0; list-style: none; }
+.rm-list-chip {
+  display: inline-flex; align-items: center; gap: var(--rm-space-1); height: var(--rm-chip-height);
+  padding: 0 var(--rm-space-1) 0 var(--rm-space-3); border-radius: var(--rm-radius-pill);
+  background: var(--rm-chip-bg); color: var(--rm-ink); border: var(--rm-border-width) solid var(--rm-control-border);
+  font-size: var(--rm-text-sm); font-weight: var(--rm-weight-medium);
+}
+.rm-list-chip-remove {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--rm-min-hit-size); height: var(--rm-min-hit-size);
+  /* Zero or slightly negative with today's tokens; if the hit size ever exceeds the chip's inside, the overflow is pulled into the border so the chip keeps its height. */
+  margin-block: calc((var(--rm-chip-height) - 2 * var(--rm-border-width) - var(--rm-min-hit-size)) / 2);
+  padding: 0; border: 0; border-radius: var(--rm-radius-pill); background: transparent; color: inherit; font-size: var(--rm-text-lg); line-height: 1; cursor: pointer;
+}
+/* The select fills the field and is as tall as the month and year entries (the same touch height), so every input of the card reads as one family. */
+.rm-list-select {
+  width: 100%; min-height: var(--rm-touch-target); max-width: 100%; padding: 0 var(--rm-space-2); font-size: var(--rm-text-sm);
+  border: var(--rm-border-width) solid var(--rm-control-border); border-radius: var(--rm-radius-control);
+  background: var(--rm-field-bg); color: var(--rm-ink);
+}
+.rm-list-chips-empty { display: flex; align-items: center; font-size: var(--rm-text-sm); color: var(--rm-ink-3); }
+.rm-list-limit { display: flex; align-items: center; min-height: var(--rm-touch-target); margin: 0; }
+.rm-month-save:hover:not(:disabled) { background: var(--rm-primary-hover); }
+/* Disabled (the passport is not valid): same size and place, muted with the existing chip and ink-3 tokens, still readable. */
+.rm-month-input:disabled { background: var(--rm-chip-bg); color: var(--rm-ink-3); cursor: not-allowed; }
+.rm-month-input:disabled::placeholder { color: var(--rm-ink-3); }
+.rm-month-save:disabled { background: var(--rm-chip-bg); color: var(--rm-ink-3); border: var(--rm-border-width) solid var(--rm-control-border); cursor: not-allowed; }
 .rm-save-icon { width: 1.25em; height: 1.25em; }
-.rm-month-message { min-height: var(--rm-message-min-height); margin: var(--rm-space-2) 0 0; font-size: var(--rm-text-sm); }
+.rm-month-message { margin: 0; min-height: var(--rm-message-min-height); font-size: var(--rm-text-sm); }
 .rm-month-message-error { color: var(--rm-error-ink); }
 .rm-month-message-ok { color: var(--rm-success-ink); }
-.rm-prompt { margin: 0 0 var(--rm-space-4); padding: 10px var(--rm-space-3); border: var(--rm-border-width) solid var(--rm-caveat-border); border-radius: var(--rm-radius-control); background: var(--rm-caveat-bg); color: var(--rm-caveat-ink); font-size: var(--rm-text-md); font-weight: var(--rm-weight-semibold); }
+.rm-prompt, .rm-prompt-done {
+  display: flex; align-items: center; gap: var(--rm-space-2); box-sizing: content-box; height: calc(var(--rm-prompt-lines) * 1lh); overflow: hidden; white-space: nowrap;
+  margin: 0 0 var(--rm-row-gap); padding: 0;
+  font-size: var(--rm-text-sm); font-weight: var(--rm-weight-semibold);
+}
+/* A slim status line: a dot and small text in the status colour; no box, no border. */
+.rm-prompt::before, .rm-prompt-done::before {
+  content: ""; flex: 0 0 auto; width: var(--rm-prompt-dot-size); height: var(--rm-prompt-dot-size); border-radius: var(--rm-radius-pill); background: currentColor;
+}
+.rm-prompt-done { color: var(--rm-privacy-ink); }
+.rm-prompt { color: var(--rm-caveat-ink); }
 /* Requirements checklist and estimate (authority topics) */
 .rm-requirements-slot { display: flex; flex-direction: column; gap: var(--rm-space-4); margin-top: var(--rm-space-5); }
 .rm-requirements-slot[hidden] { display: none; }
@@ -585,6 +820,10 @@ body:has(.rm-root) .top { position: static; }
 .rm-requirement-state { font-size: var(--rm-text-sm); color: var(--rm-ink-2); }
 .rm-requirement-unmet .rm-requirement-state { color: var(--rm-caveat-ink); }
 .rm-requirement-text > .rm-note { margin: 0; }
+.rm-origin-slot { margin-top: var(--rm-space-5); }
+.rm-origin-slot[hidden] { display: none; }
+.rm-origin-caution .rm-requirement-state { color: var(--rm-caveat-ink); }
+.rm-origin-source { overflow-wrap: anywhere; }
 .rm-estimate { padding: var(--rm-space-3); border-radius: var(--rm-radius-control); background: var(--rm-info-bg); color: var(--rm-ink); }
 .rm-estimate p { margin: 0; }
 .rm-estimate-headline { font-size: var(--rm-text-lg); font-weight: var(--rm-weight-bold); }
@@ -607,6 +846,9 @@ body:has(.rm-root) .top { position: static; }
 .rm-button-outline { background: transparent; color: var(--rm-ink) !important; border: var(--rm-border-width) solid var(--rm-ink); }
 .rm-button-ink { background: var(--rm-primary); color: var(--rm-primary-ink); border: var(--rm-border-width) solid var(--rm-primary); }
 .rm-button-ink:hover { background: var(--rm-primary-hover); border-color: var(--rm-primary-hover); }
+/* A link styled as a button keeps the button ink: `.rm-root a` (site link colour) is more specific than
+   `.rm-button-ink`, which left "Find help" as teal text on the ink or yellow button. */
+.rm-root a.rm-button-ink, .rm-root a.rm-button-ink:hover { color: var(--rm-primary-ink); text-decoration: none; }
 .rm-button-brand { background: var(--rm-highlight-bg); color: var(--rm-highlight-ink); border: var(--rm-border-width) solid var(--rm-highlight-bg); }
 .rm-button-brand:hover { background: color-mix(in srgb, var(--rm-highlight-bg) 88%, var(--rm-highlight-ink)); }
 .rm-button-danger { background: var(--rm-danger); color: var(--rm-danger-ink); border: var(--rm-border-width) solid var(--rm-danger); }
@@ -641,11 +883,20 @@ body:has(.rm-root) .top { position: static; }
 .rm-reason { margin: 14px 0 0; font-size: var(--rm-text-lg); }
 .rm-draft-note { margin: var(--rm-space-3) 0 0; font: var(--rm-weight-bold) var(--rm-text-xs)/1.4 var(--font-mono); color: var(--rm-caveat-ink); }
 .rm-detail-list { margin: 6px 0 0; padding-left: 18px; font-size: var(--rm-text-md); }
-.rm-detail section { margin-top: 14px; }
+.rm-country-place section, .rm-authority-card section { margin-top: 14px; }
 .rm-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rm-space-3); margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rm-divider); font-size: var(--rm-text-md); }
 .rm-dates dt { color: var(--rm-ink-3); font-size: var(--rm-text-xs); }
 .rm-dates dd { margin: 2px 0 0; font-weight: var(--rm-weight-medium); }
-.rm-detail .rm-button { margin-top: 18px; width: 100%; }
+.rm-country-place .rm-button, .rm-authority-card .rm-button { margin-top: 18px; width: 100%; }
+/* Result card: the place views (country / district) sit above the summary and the live slots.
+   A hidden or empty place must leave no gap, and the first visible block never adds a top margin. */
+.rm-result-place[hidden], .rm-country-place[hidden], .rm-authority-card[hidden], .rm-result-place:empty { display: none; }
+.rm-result-summary { margin: 0; font-size: var(--rm-text-lg); font-weight: var(--rm-weight-semibold); }
+.rm-result-summary[hidden] { display: none; }
+.rm-result > * { margin-top: 0; }
+.rm-result > :not([hidden]) ~ :not([hidden]) { margin-top: var(--rm-space-5); }
+.rm-result > * > :first-child { margin-top: 0; }
+.rm-tips-slot[hidden] { display: none; }
 .rm-disclaimer { margin: var(--rm-space-3) 0 0; font-size: var(--rm-text-xs); color: var(--rm-ink-3); }
 
 /* ============================================================
@@ -697,21 +948,33 @@ body:has(.rm-root) .top { position: static; }
    Finder, legend, attribution
    ============================================================ */
 
-/* Desktop: the same width and right edge as the detail card, in the column above it. */
-.rm-finder {
-  position: absolute; z-index: var(--rm-z-cards); top: var(--rm-card-top); right: var(--rm-gutter);
-  width: var(--rm-card-width); max-width: calc(100% - 2 * var(--rm-gutter)); min-height: var(--rm-finder-height);
-  display: flex; align-items: center; gap: var(--rm-space-2); padding: 6px 6px 6px 14px;
-  background: var(--rm-surface); border: 1px solid var(--rm-line); border-radius: var(--rm-space-3);
-  font-size: var(--rm-text-sm); color: var(--rm-ink-2);
+/* Result card header: the place select sits in the card, above the verdict and the place block. */
+.rm-result-finder {
+  display: flex; align-items: center; gap: var(--rm-space-2); font-size: var(--rm-text-sm); color: var(--rm-ink-2);
 }
-.rm-finder select {
+.rm-result-finder select {
   flex: 1 1 0; min-width: 0; min-height: var(--rm-touch-target); padding: 0 var(--rm-space-2); border: var(--rm-border-width) solid var(--rm-control-border);
   border-radius: var(--rm-radius-control); background: var(--rm-field-bg); color: var(--rm-ink); font-weight: var(--rm-weight-medium);
 }
 /* District option texts ("Name: 1–2 years, unconfirmed") are far wider than country names. A zero-width
    select grows into the card instead of widening the whole phone sheet to its longest option. */
-.rm-finder-districts select { width: 0; }
+.rm-result-finder.rm-finder-districts select { width: 0; }
+/* Two fixed columns: the × column is always reserved (empty while no place is open), so the select keeps one width whether or not the × shows. */
+.rm-result-header-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--rm-touch-target); align-items: center; gap: var(--rm-space-2); }
+.rm-result-header-row > .rm-result-finder { min-width: 0; }
+/* The × that clears the place sits beside the select, not on a line of its own. */
+.rm-result-header-row > .rm-icon-button { margin: 0; }
+.rm-verdict { margin: var(--rm-space-2) 0 0; font-size: var(--rm-text-lg); font-weight: var(--rm-weight-bold); color: var(--rm-ink); }
+.rm-verdict[hidden] { display: none; }
+.rm-next-step-slot[hidden] { display: none; }
+.rm-next-step { margin: var(--rm-space-4) 0 0; padding: var(--rm-space-3) var(--rm-space-4); background: var(--rm-panel-bg); border-radius: var(--rm-radius-control); }
+.rm-next-step-heading { margin: 0; font-size: var(--rm-text-md); font-weight: var(--rm-weight-bold); color: var(--rm-ink); }
+.rm-next-step-text { margin: var(--rm-space-1) 0 0; font-size: var(--rm-text-md); color: var(--rm-ink-2); }
+.rm-next-step .rm-next-step-help { margin-top: var(--rm-space-3); width: auto; }
+.rm-requirement-answer { margin-left: auto; flex: 0 0 auto; font-size: var(--rm-text-sm); color: var(--rm-ink-2); }
+.rm-legal { margin-top: var(--rm-space-4); border-top: 1px solid var(--rm-divider); padding-top: var(--rm-space-3); }
+.rm-legal > summary { min-height: var(--rm-touch-target); display: flex; align-items: center; cursor: pointer; font-weight: var(--rm-weight-semibold); color: var(--rm-ink); }
+.rm-legal > .rm-button { margin-top: var(--rm-space-4); }
 .rm-legend {
   display: flex; flex-wrap: wrap; gap: 6px var(--rm-space-4); margin: 0; padding: 10px 14px; list-style: none;
   background: var(--rm-surface); border: 1px solid var(--rm-line); border-radius: var(--rm-space-3);
@@ -757,7 +1020,7 @@ body:has(.rm-root) .top { position: static; }
 
 /* ============================================================
    Phone: map on top, wizard + finder as one bottom sheet, detail as a
-   bottom sheet over it. 720px is the phone breakpoint named in the brief.
+   bottom sheet over it. 720px is the phone breakpoint.
    Rows are placed explicitly because the DOM order (top bar, wizard, map,
    finder) is the keyboard order and must not change.
    ============================================================ */
@@ -788,23 +1051,27 @@ body:has(.rm-root) .top { position: static; }
 .rm-report-actions { display: flex; gap: var(--rm-space-2); }
 .rm-report-actions > .rm-button { flex: 1 1 auto; }
 .rm-report-actions > .rm-button[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+/* Phone only: see the 720px block. */
+.rm-sheet-pill-row { display: none; }
+.rm-phone-only { display: none; }
+.rm-summary-tips-slot .rm-tips { margin-top: var(--rm-space-2); }
 @media (max-width: 720px) {
-  .rm-root { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; }
+  /* One column that never grows past the screen: wide content wraps instead of widening the layout. */
+  .rm-root { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(200px, 1fr) auto; }
   .rm-topbar { position: relative; inset: auto; z-index: var(--rm-z-topbar); grid-row: 1; margin: var(--rm-space-2); }
   /* The panel anchors to the whole bar, so it spans the screen width between the bar's margins. */
   .rm-privacy { position: static; }
   .rm-privacy-panel { left: 0; right: 0; width: auto; max-width: none; }
-  .rm-map { position: relative; grid-row: 2; min-height: 200px; }
+  .rm-map { position: relative; grid-row: 3; min-height: 200px; }
   /* One bottom card: the wizard and the detail/authority cards share the same grid row and the same
      height, so opening a district and going back never moves the card edge or resizes the map. */
   .rm-wizard, .rm-detail {
-    position: static; grid-row: 3; width: auto; max-width: none; height: var(--rm-phone-sheet-height); max-height: none; overflow-y: auto;
+    position: static; grid-row: 4; width: auto; max-width: none; height: var(--rm-phone-sheet-height); max-height: none; overflow-y: auto;
     border-radius: var(--rm-radius-sheet) var(--rm-radius-sheet) 0 0; border-bottom: 0; box-shadow: var(--rm-shadow-sheet);
   }
   /* The finder is dropped on a phone (the map itself is the way in). The legend block, with the metric
      switch and the attribution, becomes the "Legend & sources" panel over the card. */
   .rm-finder-cluster { display: contents; }
-  .rm-finder { display: none; }
   .rm-legend-block {
     display: none; position: absolute; z-index: var(--rm-z-sheet); inset: auto 0 0 0; align-items: stretch;
     max-height: var(--rm-phone-sheet-height); overflow-y: auto; padding: var(--rm-space-2) var(--rm-space-4) var(--rm-space-4);
@@ -818,11 +1085,39 @@ body:has(.rm-root) .top { position: static; }
   .rm-legend { border-radius: var(--rm-radius-control); }
   .rm-attribution { padding: 0; text-align: left; background: transparent; }
   .rm-zoom-controls { right: var(--rm-space-2); top: var(--rm-space-2); bottom: auto; }
+  /* The arrow sits at the bottom-right of the map, just above the bottom card; its panel opens above it, over the map. */
+  .rm-site-links-button { right: var(--rm-space-2); bottom: calc(var(--rm-phone-sheet-height) + var(--rm-space-2)); }
+  .rm-site-links {
+    left: var(--rm-space-2); right: var(--rm-space-2); width: auto; max-width: none;
+    bottom: calc(var(--rm-phone-sheet-height) + var(--rm-touch-target) + 2 * var(--rm-space-2));
+    max-height: calc(100vh - var(--rm-site-header-height) - var(--rm-phone-sheet-height) - var(--rm-touch-target) - 4 * var(--rm-space-2));
+    max-height: calc(100dvh - var(--rm-site-header-height) - var(--rm-phone-sheet-height) - var(--rm-touch-target) - 4 * var(--rm-space-2));
+  }
   .rm-sources-button {
     display: inline-flex; position: absolute; z-index: var(--rm-z-cards); top: var(--rm-space-2);
     right: calc(var(--rm-space-2) + var(--rm-zoom-group-width) + var(--rm-space-1));
   }
   .rm-banner { position: static; grid-row: 1; margin: var(--rm-space-2); }
-  /* An open detail card replaces the wizard card in the same row, so two cards never stack. */
-  .rm-root:has(.rm-detail:not([hidden])) .rm-wizard { display: none; }
+  /* Summary pill under the top bar: topic, status and Edit/Done. The one bottom sheet shows either the
+     result or the answers; JS sets rm-sheet-result for the result. On the topic step there is no pill;
+     JS sets rm-sheet-result while a place is open so the result card (the place alone) replaces the wizard. */
+  .rm-phone-only:not([hidden]) { display: block; }
+  .rm-sheet-pill-row:not([hidden]) { display: block; grid-row: 2; margin: 0 var(--rm-space-2) var(--rm-space-2); min-width: 0; }
+  .rm-sheet-pill {
+    box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--rm-space-2); row-gap: var(--rm-space-1);
+    width: 100%; min-width: 0; min-height: var(--rm-touch-target); padding: var(--rm-space-1) var(--rm-space-4);
+    font: inherit; text-align: left; color: var(--rm-ink); background: var(--bg); cursor: pointer;
+    border: var(--rm-border-width) solid var(--rm-line); border-radius: var(--rm-radius-pill);
+  }
+  .rm-sheet-pill-topic { font-weight: var(--rm-weight-heavy); overflow-wrap: anywhere; }
+  .rm-sheet-pill-action { margin-left: auto; font-weight: var(--rm-weight-heavy); color: var(--rm-link); }
+  .rm-sheet-badge {
+    padding: 0 var(--rm-space-2); font-size: var(--rm-text-sm); font-weight: var(--rm-weight-heavy);
+    color: var(--rm-ink); background: var(--rm-chip-bg); border-radius: var(--rm-radius-pill);
+    white-space: nowrap;
+  }
+  .rm-sheet-badge[hidden] { display: none; }
+  .rm-sheet-badge-warning { color: var(--rm-caveat-ink); background: var(--rm-caveat-bg); }
+  .rm-root.rm-sheet-result .rm-wizard { display: none; }
+  .rm-root:not(.rm-sheet-result) .rm-result { display: none; }
 }

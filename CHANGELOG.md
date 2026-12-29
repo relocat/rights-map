@@ -21,9 +21,28 @@ were ported into a snapshot are credited in its commit and named here.
   in the README and CONTRIBUTING.
 - Dependabot updates (weekly) for the npm dev dependencies and the GitHub
   Actions.
+- EU Blue Card: researched rules, with sources, for Austria, Belgium, Bulgaria,
+  Cyprus, Czechia, Estonia, Finland, France, Hungary, Italy, Latvia, Luxembourg,
+  Malta, the Netherlands, Poland and Sweden. Before, only Germany had them among
+  the countries that issue the card. The salary threshold is not verified yet for
+  Bulgaria, Cyprus, Estonia and Luxembourg.
+- Naturalisation in Germany: what happens to the citizenship you hold now, by
+  country, and a note on military service.
+- Several citizenships can be chosen. Rules can test them with `includes` and
+  `includes_any`, and answers stored by the earlier version are converted (see
+  `docs/DATA.md`). The old nationality answer "Other" is dropped, not converted.
+- An optional counter that can send the id of an opened topic, without any
+  answer. It is off unless the page that hosts the map switches it on.
 
 ### Changed
 
+- EU Blue Card: Croatia, Greece, Lithuania, Portugal, Romania, Slovakia,
+  Slovenia and Spain now answer from the general EU rules. Their national salary
+  threshold is not verified yet either.
+- Temporary protection and Naturalisation open only after a citizenship is set.
+- Naturalisation in Germany: the notes on the fee and the fast track are updated.
+- The answers and the result now stand in two separate cards; on a phone they are
+  two views. Yes-or-no questions are switches, ordered answers are sliders.
 - The demo is started with `python3 -m http.server 8000` instead of `npx serve`.
 - The README documents the one-time Chromium install for the browser test.
 - Comments in the stylesheet and the browser test refer to the host page's theme
@@ -32,6 +51,28 @@ were ported into a snapshot are credited in its commit and named here.
   `Signed-off-by` line, and has a time limit.
 - Snapshot commits now carry a `Signed-off-by` trailer, and a
   `Co-authored-by` trailer for every ported contributor.
+
+### Fixed
+
+If you use an earlier snapshot, please update: it gave wrong answers on temporary
+protection, passport notes and the EU Blue Card.
+
+- EU Blue Card: "Eligible" now states that it holds only without temporary or
+  national protection and without a pending application for protection, and a
+  warning says so beside the result.
+- Temporary protection: the earlier version told people without Ukrainian
+  citizenship that the topic does not concern them, although EU law also covers
+  some of them. It could show protection as available to Belarusian citizens, and
+  did not consider that a Ukrainian may also be an EU citizen. It did not name the
+  condition of having lived in Ukraine before 24 February 2022, and it showed
+  people who already hold protection as covered in every EU country except Denmark
+  without the new proof.
+- Passport advice (all three topics): "expires soon" notes and tips spoke of the
+  passport or its renewal without a warning. They now advise people who have
+  asylum, refugee status or another protection status, or had it in Ukraine, to
+  get legal advice before they contact the authorities of their home country.
+- Processing times of 14 German authorities that publish only "more than", "at
+  least" or "up to" are now marked as open-ended or as an upper limit.
 
 ## [2026-10-28]
 

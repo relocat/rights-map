@@ -1,0 +1,42 @@
+{
+  "comment": "Outcome mapping: an origin entry whose verified outcome is `kept` and that has a verified notify duty is shown as `kept_with_notice`. BY is stored as `kept_with_notice` directly. The test applies the same rule to both.",
+  "origin": [
+    {"country": "UA", "verified": true, "outcome": "kept", "has_notify_duty": false, "source_ids": ["ua-law-4502", "ua-kmu-1412", "ua-dmsu-list"]},
+    {"country": "RU", "verified": false},
+    {"country": "BY", "verified": true, "outcome": "kept_with_notice", "has_notify_duty": true, "source_ids": ["by-pravo"]},
+    {"country": "KZ", "verified": false},
+    {"country": "GE", "verified": true, "outcome": "loss_procedure", "has_notify_duty": false, "source_ids": ["ge-matsne", "ge-matsne-1934"]},
+    {"country": "MD", "verified": true, "outcome": "kept", "has_notify_duty": false, "source_ids": ["md-legis-253", "md-mfa"]},
+    {"country": "AM", "verified": true, "outcome": "kept", "has_notify_duty": false, "source_ids": ["am-arlis"]},
+    {"country": "AZ", "verified": true, "outcome": "loss_procedure", "has_notify_duty": true, "source_ids": ["az-eqanun"]}
+  ],
+  "germany": {
+    "military_service": {"verified": true, "source_ids": ["de-wpflg1", "de-wpflg2", "de-wpflg15a", "de-wpflg2a", "de-sg58i", "de-bmvg-faq", "de-bmvg-2027"]},
+    "fee": {"verified": true, "adult_eur": 255, "minor_eur": 51, "source_ids": ["de-stag38"]},
+    "fast_track_abolition": {"verified": true, "in_force": "2025-10-30", "source_ids": ["de-stag10", "de-bgbl-256"]},
+    "ius_soli": {"verified": true, "source_ids": ["de-stag4"]}
+  },
+  "sources": {
+    "de-stag38": "https://www.gesetze-im-internet.de/stag/__38.html",
+    "de-stag10": "https://www.gesetze-im-internet.de/stag/__10.html",
+    "de-stag4": "https://www.gesetze-im-internet.de/stag/__4.html",
+    "de-wpflg1": "https://www.gesetze-im-internet.de/wehrpflg/__1.html",
+    "de-bgbl-256": "https://www.recht.bund.de/bgbl/1/2025/256/VO.html",
+    "by-pravo": "https://pravo.by/webnpa/text.asp?RN=h10200136",
+    "ge-matsne": "https://matsne.gov.ge/ka/document/view/2342552",
+    "ge-matsne-1934": "https://matsne.gov.ge/ka/document/view/7063718",
+    "am-arlis": "https://www.arlis.am/hy/acts/218433",
+    "az-eqanun": "https://frameworks.e-qanun.az/3/f_3187.html",
+    "md-legis-253": "https://www.legis.md/cautare/getResults?doc_id=154591&lang=ro",
+    "md-mfa": "https://regatulunit.mfa.gov.md/ro/content/cet%C4%83%C5%A3enia",
+    "de-wpflg2": "https://www.gesetze-im-internet.de/wehrpflg/__2.html",
+    "de-wpflg2a": "https://www.gesetze-im-internet.de/wehrpflg/__2a.html",
+    "de-wpflg15a": "https://www.gesetze-im-internet.de/wehrpflg/__15a.html",
+    "de-sg58i": "https://www.gesetze-im-internet.de/sg/__58i.html",
+    "de-bmvg-faq": "https://www.bmvg.de/de/neuer-wehrdienst",
+    "de-bmvg-2027": "https://www.bmvg.de/de/presse/bundeswehr-weiter-auf-gesetzlich-festgelegtem-aufwuchspfad-6156012",
+    "ua-law-4502": "https://www.golos.com.ua/article/385211",
+    "ua-kmu-1412": "https://www.kmu.gov.ua/storage/app/uploads/public/690/c9d/c3e/690c9dc3e85ef842559010.pdf",
+    "ua-dmsu-list": "https://dmsu.gov.ua/poslugi/nabuttya-gromadyanstva-ukrajni/asf.html"
+  }
+}

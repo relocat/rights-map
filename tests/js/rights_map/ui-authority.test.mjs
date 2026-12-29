@@ -17,6 +17,7 @@ const common = await load('ui-common.js');
 const metrics = await load('authority-metrics.js');
 const communityClient = await load('community-client.js');
 const authorityCommunity = await load('ui-authority-community.js');
+const authorityNotes = await load('ui-authority-notes.js');
 const engine = await load('engine.js');
 const RULES = JSON.parse(readFileSync(join(PUBLIC_DIR, 'data', 'rules.v1.json'), 'utf8'));
 const AUTHORITIES = JSON.parse(readFileSync(join(PUBLIC_DIR, 'data', 'authorities.de.v1.json'), 'utf8'));
@@ -67,7 +68,7 @@ function fakeElement(tag) {
 globalThis.document = {
   activeElement: null,
   createElementNS: (_namespace, tag) => fakeElement(tag),
-  createTextNode: (value) => ({ textContent: value, children: [] }),
+  createTextNode: (value) => ({ textContent: value, children: [], attributes: {} }),
 };
 
 function findAll(root, predicate) {
@@ -93,7 +94,7 @@ function mount() {
   const root = fakeElement('aside');
   const deps = {
     common, engine,
-    modules: { 'authority-metrics': metrics, 'community-client': communityClient, 'ui-authority-community': authorityCommunity },
+    modules: { 'authority-metrics': metrics, 'community-client': communityClient, 'ui-authority-community': authorityCommunity, 'ui-authority-notes': authorityNotes },
   };
   const view = card.createAuthorityCard(root, { onClose: () => { calls.close += 1; } }, deps);
   return { root, view, calls };
@@ -145,7 +146,7 @@ test('the Leipzig city card shows stale text on wait and total, the open-ended t
   assert.ok(textOf(rows('total')).includes('or later'));
   assert.ok(textOf(rows('total')).includes('unconfirmed'));
   assert.equal(byClass(root, 'rm-evidence-item').length, 2);
-  const links = findAll(root, (node) => node.tag === 'a');
+  const links = byClass(root, 'rm-evidence-title').filter((node) => node.tag === 'a');
   assert.equal(links.length, 2);
   assert.ok(links.every((link) => link.attributes.href.startsWith('https://') && link.attributes.rel === 'noopener noreferrer'));
   assert.equal(byClass(root, 'rm-time-segment').length, 2);
@@ -224,7 +225,7 @@ test('a non-https url renders as text, never as a link', () => {
   state.districts = { byAgs: { [BERLIN]: authority }, labels: LABELS };
   const { root, view } = mount();
   view.render(state);
-  assert.equal(findAll(root, (node) => node.tag === 'a').length, 1);
+  assert.equal(byClass(root, 'rm-evidence-title').filter((node) => node.tag === 'a').length, 1);
   assert.ok(textOf(root).includes(authority.evidence[0].title));
 });
 
@@ -270,9 +271,30 @@ test('a district without an authority shows only its label, the empty text and t
 test('the card lists the topic legal notes and the disclaimer after the evidence', () => {
   const { root, view } = mount();
   view.render(stateFor(BERLIN));
-  const notes = findAll(root, (node) => node.tag === 'li' && TOPIC.legal_notes.includes(node.textContent));
-  assert.equal(notes.length, TOPIC.legal_notes.length);
+  const noteText = (note) => (typeof note === 'string' ? note : note.text);
+  const items = findAll(root, (node) => node.tag === 'li' && TOPIC.legal_notes.some((note) => textOf(node).startsWith(noteText(note))));
+  assert.equal(items.length, TOPIC.legal_notes.length);
   assert.ok(textOf(root).endsWith('General information, not legal advice.'));
+});
+
+test('a legal note given as {text, sources} shows its text and links to the cited sources', () => {
+  const rules = { sources: { a: { label: 'Law A', url: 'https://example.org/a' }, b: { label: 'Law B', url: 'http://insecure.example/b' } } };
+  const topic = { legal_notes: ['Plain note', { text: 'Sourced note', sources: ['a', 'b', 'missing'] }] };
+  const section = authorityNotes.buildLegalNotes({ common }, rules, topic);
+  const items = findAll(section, (node) => node.tag === 'li');
+  assert.equal(items.length, 2);
+  assert.equal(textOf(items[0]), 'Plain note');
+  assert.ok(textOf(items[1]).startsWith('Sourced note'));
+  const links = findAll(items[1], (node) => node.tag === 'a');
+  assert.equal(links.length, 1, 'only the safe, known source is linked');
+  assert.equal(links[0].getAttribute('href'), 'https://example.org/a');
+  assert.equal(links[0].getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(findAll(items[0], (node) => node.tag === 'a').length, 0);
+});
+
+test('the shipped fee, fast-track and ius-soli notes cite their sources', () => {
+  const cited = TOPIC.legal_notes.filter((note) => typeof note !== 'string').flatMap((note) => note.sources);
+  assert.deepEqual([...cited].sort(), ['de-bgbl-256', 'de-stag10', 'de-stag38', 'de-stag4']);
 });
 
 test('the heading takes focus when the selection changes and keeps it on other re-renders', () => {
@@ -324,7 +346,7 @@ function renderWithExperiences(isEnabled, byAgs, ags, community) {
   const root = fakeElement('aside');
   const deps = {
     common, engine, experiencesEnabled: isEnabled, openExperience: () => {},
-    modules: { 'authority-metrics': metrics, 'community-client': communityClient, 'ui-authority-community': authorityCommunity },
+    modules: { 'authority-metrics': metrics, 'community-client': communityClient, 'ui-authority-community': authorityCommunity, 'ui-authority-notes': authorityNotes },
   };
   card.createAuthorityCard(root, { onClose: () => {} }, deps).render({ ...stateFor(ags, SAFE_FACTS, byAgs), community });
   return root;
@@ -359,4 +381,26 @@ test('hasAnyTimeFigure counts sourced and community figures and ignores "none"',
   assert.equal(card.hasAnyTimeFigure({ wait: NONE, proc: NONE, total: NONE }), false);
   assert.equal(card.hasAnyTimeFigure({ wait: NONE, proc: NONE, total: NONE }, { proc: {} }), true);
   assert.equal(card.hasAnyTimeFigure({ wait: { src: 'press', lo: 2 }, proc: NONE, total: NONE }), true);
+});
+
+test('the district card is a named region: its root carries the region role and the title label', () => {
+  const { root } = mount();
+  assert.equal(root.attributes.role, 'region');
+  assert.equal(root.attributes['aria-labelledby'], 'rm-authority-title');
+});
+
+test('inside the result card the heading is visually hidden and the unit and covers lines stay, with no eyebrow or ×', () => {
+  const root = fakeElement('aside');
+  const deps = {
+    common, engine, inResultCard: true,
+    modules: { 'authority-metrics': metrics, 'community-client': communityClient, 'ui-authority-community': authorityCommunity, 'ui-authority-notes': authorityNotes },
+  };
+  card.createAuthorityCard(root, { onClose() {} }, deps).render(stateFor(BERLIN));
+  const [heading] = findAll(root, (node) => node.tag === 'h2');
+  assert.ok(hasClass(heading, 'rm-visually-hidden'));
+  assert.equal(heading.attributes.id, 'rm-authority-title');
+  assert.equal(byClass(root, 'rm-eyebrow').length, 0);
+  assert.equal(findAll(root, (node) => node.attributes['aria-label'] === 'Close authority detail').length, 0);
+  assert.equal(byClass(root, 'rm-authority-unit').length, 1);
+  assert.equal(byClass(root, 'rm-authority-covers').length, 1);
 });

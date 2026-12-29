@@ -1,10 +1,10 @@
 {
-  "description": "Valid rules file exercising every check.",
+  "description": "Valid rules file exercising every check, including a plain and a sourced legal note.",
   "kind": "rules",
   "expect": [],
   "document": {
     "schema": "relocat-rights-map/rules@1",
-    "fact_schema": 1,
+    "fact_schema": 2,
     "generated": "2026-10-27",
     "licence": "CC-BY-4.0",
     "attribution": "Fixture",
@@ -47,6 +47,28 @@
             "Other"
           ]
         ]
+      },
+      {
+        "id": "citizens",
+        "scope": "profile",
+        "type": "list",
+        "label": "Citizenships",
+        "options": [
+          [
+            "UA",
+            "Ukraine"
+          ],
+          [
+            "BY",
+            "Belarus"
+          ],
+          [
+            "DE",
+            "Germany"
+          ]
+        ],
+        "min_items": 1,
+        "max_items": 2
       },
       {
         "id": "passport",
@@ -115,7 +137,20 @@
         ]
       }
     ],
-    "migrations": [],
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "from_fact": "nat",
+        "to_fact": "citizens",
+        "map": {
+          "UA": [
+            "UA"
+          ],
+          "OTHER": null
+        }
+      }
+    ],
     "topics": [
       {
         "id": "t1",
@@ -125,7 +160,10 @@
         "defaults": {
           "nat": "UA",
           "passport_until": "2027-05",
-          "arrived": "2024"
+          "arrived": "2024",
+          "citizens": [
+            "UA"
+          ]
         },
         "labels": {
           "ok": "Ok"
@@ -133,6 +171,10 @@
         "uses": [
           {
             "fact": "nat",
+            "role": "about"
+          },
+          {
+            "fact": "citizens",
             "role": "about"
           },
           {
@@ -187,6 +229,25 @@
             "detail": {
               "reason": "Not verified."
             }
+          },
+          {
+            "id": "r3",
+            "countries": [
+              "FR"
+            ],
+            "when": {
+              "citizens": {
+                "includes": "UA",
+                "includes_any": [
+                  "UA",
+                  "BY"
+                ]
+              }
+            },
+            "status": "unknown",
+            "detail": {
+              "reason": "Not verified."
+            }
           }
         ],
         "tips": [
@@ -198,6 +259,21 @@
               ]
             },
             "text": "Renew.",
+            "sources": [
+              "s2"
+            ]
+          },
+          {
+            "id": "tip2",
+            "when": {
+              "citizens": {
+                "includes_any": [
+                  "BY",
+                  "DE"
+                ]
+              }
+            },
+            "text": "Dual.",
             "sources": [
               "s2"
             ]
@@ -301,7 +377,17 @@
             36
           ],
           "confirmed_if": "official"
-        }
+        },
+        "legal_notes": [
+          "A plain note",
+          {
+            "text": "A sourced note",
+            "sources": [
+              "s1",
+              "s2"
+            ]
+          }
+        ]
       }
     ]
   }

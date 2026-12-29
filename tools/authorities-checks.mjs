@@ -155,7 +155,8 @@ function communityValueProblems(label, value) {
 /** Problems with one time figure: range, sample size and evidence links. */
 function valueProblems(label, value, evidenceIds) {
   const problems = [];
-  if ('hi' in value && value.hi < value.lo) {
+  // An upper-only figure ("up to hi months") has no lo; the schema guarantees one of the two exists.
+  if ('hi' in value && 'lo' in value && value.hi < value.lo) {
     problems.push(`${TAG_RANGE} ${label}: lo ${value.lo} is greater than hi ${value.hi}`);
   }
   if (value.src === SRC_COMMUNITY) problems.push(...communityValueProblems(label, value));

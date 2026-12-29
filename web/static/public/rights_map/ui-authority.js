@@ -14,12 +14,12 @@ const STRINGS = Object.freeze({
   warningLead: 'Warning.',
   noData: 'No data',
   openEnded: 'or later',
+  upTo: (months) => `Up to ${months} ${months === 1 ? 'month' : 'months'}`,
   unconfirmed: 'unconfirmed',
   staleOfficial: (months) => `Official figure ${months} ${months === 1 ? 'month' : 'months'} old`,
   staleUndated: 'Official figure is undated',
   noAuthority: 'No authority data for this district yet.',
   evidenceHeading: 'Evidence',
-  notesHeading: 'Legal notes',
   coversLabel: 'Covers',
   disclaimer: 'General information, not legal advice.',
   communityBadge: (count) => `Community · ${count}`,
@@ -57,7 +57,10 @@ const WARNING_SYMBOL = '!';
 const EXTERNAL_LINK_REL = 'noopener noreferrer';
 const EXTERNAL_LINK_TARGET = '_blank';
 const TITLE_ID = 'rm-authority-title';
+const PLACE_ROLE = 'region';
 const CLOSE_FOCUS_KEY = 'authority-close';
+const TITLE_CLASS = 'rm-detail-title';
+const VISUALLY_HIDDEN_CLASS = 'rm-visually-hidden';
 const CLOSE_SYMBOL = '×';
 const REPORT_FOCUS_KEY = 'authority-report';
 const EXPERIENCE_FOCUS_KEY = 'authority-experience';
@@ -83,9 +86,11 @@ function segmentFraction(months, scaleMonths) {
   return Math.min(months / scaleMonths, FULL_FRACTION);
 }
 
-/** Bar months of a figure: the middle of a range, `lo` when open-ended; null when unusable. */
+/** Bar months of a figure: the middle of a range, `lo` when open-ended, `hi` when upper-only; null when unusable. */
 function barMonths(value) {
-  if (!value || value.src === SRC_NONE || !Number.isFinite(value.lo)) return null;
+  const isUpperOnly = value?.upper_only === true;
+  if (!value || value.src === SRC_NONE || !Number.isFinite(isUpperOnly ? value.hi : value.lo)) return null;
+  if (isUpperOnly) return value.hi;
   return Number.isFinite(value.hi) ? (value.lo + value.hi) * HALF : value.lo;
 }
 
@@ -166,7 +171,7 @@ export function buildTimeRow(deps, key, value, todayMonth, community = null) {
 
 /** The headline of a time row: the sourced text, else the community headline, else "No data". */
 function communityHeadline(hasValue, value, community) {
-  if (hasValue) return value.text;
+  if (hasValue) return value.text ?? (value.upper_only === true ? STRINGS.upTo(value.hi) : undefined);
   return community === null ? STRINGS.noData : community.headline;
 }
 
@@ -266,24 +271,23 @@ function buildEvidenceList(deps, authority) {
   ]);
 }
 
-function buildLegalNotes(deps, topic) {
-  const { h } = deps.common;
-  const notes = topic.legal_notes ?? [];
-  if (notes.length === 0) return null;
-  return h('section', {}, [
-    h('h3', { cls: 'rm-section-heading', text: STRINGS.notesHeading }),
-    h('ul', { cls: 'rm-detail-list' }, notes.map((note) => h('li', { text: note }))),
-  ]);
-}
-
 function buildHeader(deps, heading, authority, onClose) {
   const { h, focusKey } = deps.common;
+  const unitLines = authority ? [
+    h('p', { cls: 'rm-authority-unit', text: authority.unit }),
+    h('p', { cls: 'rm-authority-covers', text: `${STRINGS.coversLabel}: ${authority.covers_label}` }),
+  ] : [];
+  // In the result card the District select shows the district and the card header holds the ×; the heading
+  // stays as the region's label and the focus target, but only for assistive technology.
+  if (deps.inResultCard) {
+    const title = h('h2', { cls: `${TITLE_CLASS} ${VISUALLY_HIDDEN_CLASS}`, text: heading, attrs: { id: TITLE_ID, tabindex: '-1' } });
+    return h('div', {}, [title, ...unitLines]);
+  }
   return h('div', { cls: 'rm-detail-header' }, [
     h('div', {}, [
       h('p', { cls: 'rm-eyebrow', text: STRINGS.eyebrow }),
-      h('h2', { cls: 'rm-detail-title', text: heading, attrs: { id: TITLE_ID, tabindex: '-1' } }),
-      authority ? h('p', { cls: 'rm-authority-unit', text: authority.unit }) : null,
-      authority ? h('p', { cls: 'rm-authority-covers', text: `${STRINGS.coversLabel}: ${authority.covers_label}` }) : null,
+      h('h2', { cls: TITLE_CLASS, text: heading, attrs: { id: TITLE_ID, tabindex: '-1' } }),
+      ...unitLines,
     ]),
     h('button', {
       cls: 'rm-icon-button', text: CLOSE_SYMBOL,
@@ -352,7 +356,7 @@ function buildAuthorityBody(deps, state, authority, details) {
     })]),
     buildTimeBar(deps, times, todayMonth),
     buildEvidenceList(deps, authority),
-    buildLegalNotes(deps, topic),
+    deps.modules['ui-authority-notes'].buildLegalNotes(deps, state.rules, topic),
     buildReportButton(deps, state, authority),
   ];
 }
@@ -369,10 +373,14 @@ function buildBody(deps, state, authority, details) {
  * Creates the authority card.
  * @param {HTMLElement} rootElement the <aside> to fill
  * @param {{onClose: function(): void}} callbacks
- * @param {{common: object, engine: object, modules: object}} deps `modules` holds authority-metrics
+ * @param {{common: object, engine: object, modules: object, scrollHost?: HTMLElement, inResultCard?: boolean}} deps `modules` holds authority-metrics;
+ *   `inResultCard` drops the eyebrow, the visible heading and the × (the result card header shows the district and closes it)
+ *   `scrollHost` is the scrolling card when this view is nested in one (defaults to `rootElement`)
  * @returns {{render: function(object): void}}
  */
 export function createAuthorityCard(rootElement, callbacks, deps) {
+  // A named region: aria-labelledby is ignored on a generic div, and the slot is a plain div in the result card.
+  rootElement.setAttribute('role', PLACE_ROLE);
   rootElement.setAttribute('aria-labelledby', TITLE_ID);
   let shownAgs = null;
   // The visitor's own Details choice for the shown district; null means "use the default". Re-renders keep it.
@@ -392,7 +400,7 @@ export function createAuthorityCard(rootElement, callbacks, deps) {
         buildHeader(deps, heading, authority, callbacks.onClose), ...buildBody(deps, state, authority, details),
       ]);
       // A newly selected district moves focus to its heading; re-renders for other reasons keep focus.
-      if (shownAgs !== state.selectedAgs) deps.common.focusHeadingFromTop(rootElement, rootElement.querySelector('h2'));
+      if (shownAgs !== state.selectedAgs) deps.common.focusHeadingFromTop(deps.scrollHost ?? rootElement, rootElement.querySelector('h2'));
       shownAgs = state.selectedAgs;
     },
   };

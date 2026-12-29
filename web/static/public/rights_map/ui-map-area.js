@@ -2,15 +2,15 @@
 // Copyright (C) 2025-2026 Ruslan Zykun and Relocat contributors
 //
 // Which part of the full-bleed map the cards leave uncovered. The map is fitted
-// into this area so Europe is never hidden behind the wizard, detail or finder card.
+// into this area so Europe is never hidden behind the wizard or result card.
 
 /** Gap between the fitted map and the cards around it, in screen pixels. */
 const VIEW_PADDING_PX = 16;
 const HIDDEN_VISIBILITY = 'hidden';
 /** Selectors of the cards that float over the map, keyed by the role the fit gives them. */
 export const CARD_SELECTORS = Object.freeze({
-  topbar: '.rm-topbar', wizard: '.rm-wizard', detail: '.rm-detail', finder: '.rm-finder-cluster',
-  finderCard: '.rm-finder', legend: '.rm-legend-block',
+  topbar: '.rm-topbar', wizard: '.rm-wizard', detail: '.rm-result', finder: '.rm-finder-cluster',
+  legend: '.rm-legend-block',
 });
 
 function isShown(element) {
@@ -24,14 +24,11 @@ function excludeCards(rootElement, area, mapRect, half) {
     const element = rootElement.parentElement.querySelector(selector);
     return [key, isShown(element) ? element.getBoundingClientRect() : null];
   }));
-  const { topbar, wizard, finderCard } = rects;
-  // Only one of the two detail cards is shown at a time; the fit treats whichever is open as the detail card.
-  const detail = rects.detail ?? rects.authorityCard;
+  const { topbar, wizard, detail } = rects;
   const middleX = mapRect.left + mapRect.width * half;
   if (topbar && topbar.bottom > mapRect.top) area.top = Math.max(area.top, topbar.bottom - mapRect.top);
   if (wizard && wizard.right > mapRect.left && wizard.left < middleX) area.left = Math.max(area.left, wizard.right - mapRect.left);
-  const rightCards = [detail, finderCard].filter((card) => card && card.left > middleX);
-  for (const card of rightCards) area.right = Math.min(area.right, card.left - mapRect.left);
+  if (detail && detail.left > middleX) area.right = Math.min(area.right, detail.left - mapRect.left);
   if (detail && detail.left <= middleX) area.bottom = Math.min(area.bottom, detail.top - mapRect.top);
   const middleY = mapRect.top + mapRect.height * half;
   const bottomCards = [rects.finder, rects.legend].filter((card) => card && card.top > middleY);
@@ -41,6 +38,8 @@ function excludeCards(rootElement, area, mapRect, half) {
 
 /** Custom property carrying the real height of the legend block, read by rights_map.css. */
 export const DOCK_HEIGHT_PROPERTY = '--rm-dock-height';
+/** Id of the page's footer dock; it sits outside the map root, so it cannot inherit the property and gets its own copy. */
+const SITE_DOCK_ID = 'rm-site-dock';
 
 /**
  * Publishes the measured height of the bottom-right legend block (metric switch, legend,
@@ -53,6 +52,8 @@ export function publishDockHeight(rootElement) {
   const legend = root.querySelector(CARD_SELECTORS.legend);
   const height = isShown(legend) ? legend.getBoundingClientRect().height : 0;
   root.style.setProperty(DOCK_HEIGHT_PROPERTY, `${height}px`);
+  // The "Site links" button and panel line up with the zoom buttons above this block.
+  root.ownerDocument.getElementById(SITE_DOCK_ID)?.style.setProperty(DOCK_HEIGHT_PROPERTY, `${height}px`);
 }
 
 /**

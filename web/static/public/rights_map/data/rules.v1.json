@@ -1,6 +1,6 @@
 {
  "schema": "relocat-rights-map/rules@1",
- "fact_schema": 1,
+ "fact_schema": 2,
  "generated": "2026-10-20",
  "licence": "CC-BY-4.0",
  "attribution": "Relocat Rights Map rules data (relocat.org/map)",
@@ -74,6 +74,33 @@
    "ME",
    "MK",
    "AL"
+  ],
+  "BC25": [
+   "AT",
+   "BE",
+   "FR",
+   "LU",
+   "NL",
+   "FI",
+   "SE",
+   "ES",
+   "PT",
+   "IT",
+   "GR",
+   "MT",
+   "CY",
+   "PL",
+   "CZ",
+   "SK",
+   "HU",
+   "SI",
+   "HR",
+   "RO",
+   "BG",
+   "EE",
+   "LV",
+   "LT",
+   "DE"
   ]
  },
  "sources": {
@@ -107,6 +134,16 @@
    "url": "https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card",
    "kind": "authority"
   },
+  "aufenthg-3": {
+   "label": "§ 3 AufenthG · gesetze-im-internet.de",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__3.html",
+   "kind": "primary"
+  },
+  "aufenthg-5": {
+   "label": "§ 5 AufenthG · gesetze-im-internet.de",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__5.html",
+   "kind": "primary"
+  },
   "aufenthv-5": {
    "label": "§ 5 AufenthV · gesetze-im-internet.de",
    "url": "https://www.gesetze-im-internet.de/aufenthv/__5.html",
@@ -137,32 +174,452 @@
    "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html",
    "kind": "primary"
   },
+  "de-stag38": {
+   "label": "StAG § 38",
+   "url": "https://www.gesetze-im-internet.de/stag/__38.html",
+   "kind": "primary"
+  },
+  "de-stag10": {
+   "label": "StAG § 10 (Abs. 3 weggefallen)",
+   "url": "https://www.gesetze-im-internet.de/stag/__10.html",
+   "kind": "primary"
+  },
+  "de-stag4": {
+   "label": "StAG § 4",
+   "url": "https://www.gesetze-im-internet.de/stag/__4.html",
+   "kind": "primary"
+  },
+  "de-wpflg1": {
+   "label": "WPflG § 1",
+   "url": "https://www.gesetze-im-internet.de/wehrpflg/__1.html",
+   "kind": "primary"
+  },
+  "de-wpflg2": {
+   "label": "WPflG § 2",
+   "url": "https://www.gesetze-im-internet.de/wehrpflg/__2.html",
+   "kind": "primary"
+  },
+  "de-wpflg2a": {
+   "label": "WPflG § 2a",
+   "url": "https://www.gesetze-im-internet.de/wehrpflg/__2a.html",
+   "kind": "primary"
+  },
+  "de-wpflg15a": {
+   "label": "WPflG § 15a",
+   "url": "https://www.gesetze-im-internet.de/wehrpflg/__15a.html",
+   "kind": "primary"
+  },
+  "de-sg58i": {
+   "label": "SG § 58i",
+   "url": "https://www.gesetze-im-internet.de/sg/__58i.html",
+   "kind": "primary"
+  },
+  "de-bmvg-faq": {
+   "label": "BMVg: Neuer Wehrdienst (questions and answers)",
+   "url": "https://www.bmvg.de/de/neuer-wehrdienst",
+   "kind": "primary"
+  },
+  "de-bmvg-2027": {
+   "label": "BMVg: Bundeswehr weiter auf gesetzlich festgelegtem Aufwuchspfad (18 Sep 2026)",
+   "url": "https://www.bmvg.de/de/presse/bundeswehr-weiter-auf-gesetzlich-festgelegtem-aufwuchspfad-6156012",
+   "kind": "primary"
+  },
+  "de-bgbl-256": {
+   "label": "BGBl. 2025 I Nr. 256 (metadata page)",
+   "url": "https://www.recht.bund.de/bgbl/1/2025/256/VO.html",
+   "kind": "primary"
+  },
+  "by-pravo": {
+   "label": "Law of Belarus 136-Z On Citizenship",
+   "url": "https://pravo.by/webnpa/text.asp?RN=h10200136",
+   "kind": "primary"
+  },
+  "ge-matsne": {
+   "label": "Organic Law of Georgia on Georgian Citizenship (matsne, Georgian consolidated text)",
+   "url": "https://matsne.gov.ge/ka/document/view/2342552",
+   "kind": "primary"
+  },
+  "ge-matsne-1934": {
+   "label": "Organic Law of Georgia No. 1934 of 8 December 2026 (matsne)",
+   "url": "https://matsne.gov.ge/ka/document/view/7063718",
+   "kind": "primary"
+  },
+  "am-arlis": {
+   "label": "Law of Armenia on Citizenship (ARLIS, Armenian consolidated text)",
+   "url": "https://www.arlis.am/hy/acts/218433",
+   "kind": "primary"
+  },
+  "az-eqanun": {
+   "label": "Law of Azerbaijan on Citizenship (e-qanun.az)",
+   "url": "https://frameworks.e-qanun.az/3/f_3187.html",
+   "kind": "primary"
+  },
+  "ua-law-4502": {
+   "label": "Law of Ukraine No. 4502-IX (Holos Ukrainy, 16 Jul 2025)",
+   "url": "https://www.golos.com.ua/article/385211",
+   "kind": "primary"
+  },
+  "ua-kmu-1412": {
+   "label": "Cabinet of Ministers of Ukraine Resolution No. 1412, list of states",
+   "url": "https://www.kmu.gov.ua/storage/app/uploads/public/690/c9d/c3e/690c9dc3e85ef842559010.pdf",
+   "kind": "primary"
+  },
+  "ua-dmsu-list": {
+   "label": "State Migration Service of Ukraine: states with the simplified procedure (current list)",
+   "url": "https://dmsu.gov.ua/poslugi/nabuttya-gromadyanstva-ukrajni/asf.html",
+   "kind": "primary"
+  },
+  "md-legis-253": {
+   "label": "Citizenship Law of the Republic of Moldova No. 253/2025 (legis.md)",
+   "url": "https://www.legis.md/cautare/getResults?doc_id=154591&lang=ro",
+   "kind": "primary"
+  },
+  "md-mfa": {
+   "label": "Moldova MFA (Regatul Unit): Cetatenia",
+   "url": "https://regatulunit.mfa.gov.md/ro/content/cet%C4%83%C5%A3enia",
+   "kind": "primary"
+  },
   "aufenthg-2": {
    "label": "§ 2 AufenthG (language-level definitions) · gesetze-im-internet.de",
    "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__2.html",
+   "kind": "primary"
+  },
+  "eurlex-2021-1883": {
+   "label": "Directive (EU) 2021/1883 (EU Blue Card) · EUR-Lex",
+   "url": "https://eur-lex.europa.eu/eli/dir/2021/1883/oj",
+   "kind": "primary"
+  },
+  "at-workinaustria-bc": {
+   "label": "Work in Austria - EU Blue Card Residence Permit",
+   "url": "https://www.workinaustria.com/en/residence-employment/eu-blue-card",
+   "kind": "primary"
+  },
+  "be-brussels-bc": {
+   "label": "Brussels Economy and Employment - minimum remuneration",
+   "url": "https://economy-employment.brussels/single-permit-minimum-remuneration",
+   "kind": "primary"
+  },
+  "be-flanders-bc": {
+   "label": "Flanders - European Blue Card",
+   "url": "https://www.vlaanderen.be/en/working-enterprise-and-investment/working/employing-a-foreigner-in-flanders/categories/european-blue-card",
+   "kind": "primary"
+  },
+  "fr-service-public-bc": {
+   "label": "service-public.gouv.fr - Carte bleue européenne",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16922",
+   "kind": "primary"
+  },
+  "fr-ceseda-l421-12": {
+   "label": "Legifrance - Art. L421-12 CESEDA",
+   "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049052704",
+   "kind": "primary"
+  },
+  "lu-guichet-blue-card-en": {
+   "label": "Guichet.lu - EU Blue Card residence permit for highly qualified third-country workers (page in French)",
+   "url": "https://guichet.public.lu/en/citoyens/immigration/vivre/non-luxembourg/immigration/pays-tiers/hautement-qualifie/salarie-hautement-qualifie.html",
+   "kind": "primary"
+  },
+  "nl-ind-required-amounts": {
+   "label": "IND - Required amounts income requirements",
+   "url": "https://ind.nl/en/required-amounts-income-requirements",
+   "kind": "primary"
+  },
+  "nl-ind-ltr": {
+   "label": "IND - Residence permit for long-term EU residents",
+   "url": "https://ind.nl/en/residence-permits/long-term-eu-residency/apply-for-a-residence-permit-for-long-term-eu-residents",
+   "kind": "primary"
+  },
+  "fi-migri-income": {
+   "label": "Migri - Income requirement",
+   "url": "https://migri.fi/en/working-in-finland/income-requirement",
+   "kind": "primary"
+  },
+  "fi-migri-permanent": {
+   "label": "Migri - Permanent residence permit",
+   "url": "https://migri.fi/en/permanent-residence-permit",
+   "kind": "primary"
+  },
+  "pr-fi-degabr": {
+   "label": "Migri: permanent residence, degree completed outside Finland",
+   "url": "https://migri.fi/en/permanent-residence-permit-degree-abroad",
+   "kind": "primary"
+  },
+  "se-mv-blakort": {
+   "label": "Migrationsverket - Apply for EU Blue Card",
+   "url": "https://www.migrationsverket.se/du-vill-ansoka/arbeta/anstalld-eller-egen-foretagare/eu-blakort.html",
+   "kind": "primary"
+  },
+  "se-mv-blakort-extend": {
+   "label": "Migrationsverket - Ansök om förlängning av EU-blåkort",
+   "url": "https://www.migrationsverket.se/du-vill-forlanga/arbeta/anstalld-eller-egen-foretagare/eu-blakort.html",
+   "kind": "primary"
+  },
+  "it-ec-portal": {
+   "label": "EU Immigration Portal: EU Blue Card Italy",
+   "url": "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/eu-blue-card/eu-blue-card-italy_en",
+   "kind": "primary"
+  },
+  "mt-ec-portal": {
+   "label": "EU Immigration Portal: EU Blue Card Malta",
+   "url": "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/eu-blue-card/eu-blue-card-malta_en",
+   "kind": "primary"
+  },
+  "mt-identita-bc": {
+   "label": "Identita Malta: Blue Card",
+   "url": "https://identita.gov.mt/expatriates-unit-main-page/noneu-nationals/employment-related-permits/highly-qualified-individuals/blue-card/",
+   "kind": "primary"
+  },
+  "cy-govcy-bluecard": {
+   "label": "Migration Department: EU Blue Card",
+   "url": "https://www.gov.cy/mip-md/en/documents/eu-blue-card/",
+   "kind": "primary"
+  },
+  "pl-mos-bluecard": {
+   "label": "MOS (Office for Foreigners): Niebieska Karta",
+   "url": "https://www.mos.cudzoziemcy.gov.pl/kategorie-informacji/mozliwosci-legalizacji/spoza-ue-kontynuacja-pobytu/zezwolenie-czasowy/praca/niebieska-karta/",
+   "kind": "primary"
+  },
+  "cz-zakonyprolidi-326": {
+   "label": "Act 326/1999 Coll., version 12.06.2026",
+   "url": "https://www.zakonyprolidi.cz/cs/1999-326/zneni-20260612",
+   "kind": "primary"
+  },
+  "cz-zakonyprolidi-44-2026": {
+   "label": "Notice 44/2026 Sb. on average gross annual wage",
+   "url": "https://www.zakonyprolidi.cz/cs/2026-44",
+   "kind": "primary"
+  },
+  "hu-oif-bluecard": {
+   "label": "OIF: EU Blue Card",
+   "url": "https://www.oif.gov.hu/factsheets/eu-blue-card",
+   "kind": "primary"
+  },
+  "bg-az-sinya-karta": {
+   "label": "Employment Agency: procedure for the EU Blue Card",
+   "url": "https://www.az.government.bg/bg/pages/visokokvalificirana-zaetost-sinia-karta/",
+   "kind": "primary"
+  },
+  "ee-ppa-longterm": {
+   "label": "PPA: Long-term resident's residence permit",
+   "url": "https://www.politsei.ee/en/instructions/residence-permit-for-a-permanent-resident/long-term-resident-s-residence-permit",
+   "kind": "primary"
+  },
+  "lv-pmlp-subsistence": {
+   "label": "PMLP: The necessary subsistence",
+   "url": "https://www.pmlp.gov.lv/en/necessary-subsistence-0",
+   "kind": "primary"
+  },
+  "lv-immigration-law": {
+   "label": "Imigrācijas likums (likumi.lv)",
+   "url": "https://likumi.lv/ta/id/370622",
+   "kind": "primary"
+  },
+  "eurlex-2022-382": {
+   "label": "Council Implementing Decision (EU) 2022/382 · EUR-Lex",
+   "url": "https://eur-lex.europa.eu/eli/dec_impl/2022/382/oj",
+   "kind": "primary"
+  },
+  "eurlex-2026-90680": {
+   "label": "Corrigendum to Council Implementing Decision (EU) 2026/1912 (OJ L 2026/90680) · EUR-Lex",
+   "url": "https://data.europa.eu/eli/dec_impl/2026/1912/corrigendum/2026-08-05/oj",
+   "kind": "primary"
+  },
+  "eurlex-tfeu-21": {
+   "label": "Treaty on the Functioning of the European Union, art. 21 (OJ C 202, 7.6.2016) · EUR-Lex",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E021",
    "kind": "primary"
   }
  },
  "facts": [
   {
-   "id": "nat",
+   "id": "citizenships",
    "scope": "profile",
-   "type": "enum",
-   "label": "Nationality",
+   "type": "list",
+   "label": "Your citizenships",
    "options": [
     [
      "UA",
-     "Ukrainian"
+     "Ukraine"
     ],
     [
      "BY",
-     "Belarusian"
+     "Belarus"
     ],
     [
-     "OTHER",
-     "Other"
+     "RU",
+     "Russia"
+    ],
+    [
+     "KZ",
+     "Kazakhstan"
+    ],
+    [
+     "GE",
+     "Georgia"
+    ],
+    [
+     "MD",
+     "Moldova"
+    ],
+    [
+     "AM",
+     "Armenia"
+    ],
+    [
+     "AZ",
+     "Azerbaijan"
+    ],
+    [
+     "AL",
+     "Albania"
+    ],
+    [
+     "AT",
+     "Austria"
+    ],
+    [
+     "BE",
+     "Belgium"
+    ],
+    [
+     "BA",
+     "Bosnia and Herzegovina"
+    ],
+    [
+     "BG",
+     "Bulgaria"
+    ],
+    [
+     "HR",
+     "Croatia"
+    ],
+    [
+     "CY",
+     "Cyprus"
+    ],
+    [
+     "CZ",
+     "Czechia"
+    ],
+    [
+     "DK",
+     "Denmark"
+    ],
+    [
+     "EE",
+     "Estonia"
+    ],
+    [
+     "FI",
+     "Finland"
+    ],
+    [
+     "FR",
+     "France"
+    ],
+    [
+     "DE",
+     "Germany"
+    ],
+    [
+     "GR",
+     "Greece"
+    ],
+    [
+     "HU",
+     "Hungary"
+    ],
+    [
+     "IS",
+     "Iceland"
+    ],
+    [
+     "IE",
+     "Ireland"
+    ],
+    [
+     "IT",
+     "Italy"
+    ],
+    [
+     "LV",
+     "Latvia"
+    ],
+    [
+     "LI",
+     "Liechtenstein"
+    ],
+    [
+     "LT",
+     "Lithuania"
+    ],
+    [
+     "LU",
+     "Luxembourg"
+    ],
+    [
+     "MT",
+     "Malta"
+    ],
+    [
+     "ME",
+     "Montenegro"
+    ],
+    [
+     "NL",
+     "Netherlands"
+    ],
+    [
+     "MK",
+     "North Macedonia"
+    ],
+    [
+     "NO",
+     "Norway"
+    ],
+    [
+     "PL",
+     "Poland"
+    ],
+    [
+     "PT",
+     "Portugal"
+    ],
+    [
+     "RO",
+     "Romania"
+    ],
+    [
+     "RS",
+     "Serbia"
+    ],
+    [
+     "SK",
+     "Slovakia"
+    ],
+    [
+     "SI",
+     "Slovenia"
+    ],
+    [
+     "ES",
+     "Spain"
+    ],
+    [
+     "SE",
+     "Sweden"
+    ],
+    [
+     "CH",
+     "Switzerland"
+    ],
+    [
+     "GB",
+     "United Kingdom"
     ]
    ],
+   "min_items": 1,
+   "max_items": 4,
    "group": "about",
    "sensitivity": "high",
    "required": true
@@ -172,6 +629,7 @@
    "scope": "profile",
    "type": "enum",
    "label": "Passport",
+   "start_unanswered": true,
    "options": [
     [
      "expired",
@@ -182,6 +640,7 @@
      "Valid"
     ]
    ],
+   "switch_on": "valid",
    "group": "documents",
    "companion": "passport_until",
    "sensitivity": "high"
@@ -212,6 +671,7 @@
      "Not possible"
     ]
    ],
+   "switch_on": "yes",
    "group": "documents",
    "sensitivity": "high"
   },
@@ -282,6 +742,7 @@
    "scope": "topic",
    "type": "bool",
    "label": "Ukrainian military obligation applies to me",
+   "start_unanswered": true,
    "options": [
     [
      "yes",
@@ -388,7 +849,23 @@
    "lever": true
   }
  ],
- "migrations": [],
+ "migrations": [
+  {
+   "from": 1,
+   "to": 2,
+   "from_fact": "nat",
+   "to_fact": "citizenships",
+   "map": {
+    "UA": [
+     "UA"
+    ],
+    "BY": [
+     "BY"
+    ],
+    "OTHER": null
+   }
+  }
+ ],
  "topics": [
   {
    "id": "ua-tp",
@@ -396,7 +873,6 @@
    "summary": "Who still gets protection after the August 2026 rule change",
    "data_badge": "verified",
    "defaults": {
-    "nat": "UA",
     "ua_military_obligation": "yes",
     "ua_holds_tp": "no"
    },
@@ -410,27 +886,640 @@
    },
    "rules": [
     {
-     "id": "ua-na",
-     "countries": "COVERED",
-     "when": {
-      "nat": [
-       "OTHER"
-      ]
-     },
-     "status": "na",
-     "detail": {
-      "reason": "This topic applies to Ukrainian nationals."
-     }
-    },
-    {
-     "id": "ua-origin",
+     "id": "ua-origin-at",
      "countries": [
-      "UA"
+      "AT"
      ],
-     "when": {},
+     "when": {
+      "citizenships": {
+       "includes": "AT"
+      }
+     },
      "status": "origin",
      "detail": {
       "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-be",
+     "countries": [
+      "BE"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "BE"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-bg",
+     "countries": [
+      "BG"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "BG"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-hr",
+     "countries": [
+      "HR"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "HR"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-cy",
+     "countries": [
+      "CY"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "CY"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-cz",
+     "countries": [
+      "CZ"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "CZ"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-dk",
+     "countries": [
+      "DK"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "DK"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ee",
+     "countries": [
+      "EE"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "EE"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-fi",
+     "countries": [
+      "FI"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "FI"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-fr",
+     "countries": [
+      "FR"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "FR"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-de",
+     "countries": [
+      "DE"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "DE"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-gr",
+     "countries": [
+      "GR"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "GR"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-hu",
+     "countries": [
+      "HU"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "HU"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ie",
+     "countries": [
+      "IE"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "IE"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-it",
+     "countries": [
+      "IT"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "IT"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-lv",
+     "countries": [
+      "LV"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "LV"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-lt",
+     "countries": [
+      "LT"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "LT"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-lu",
+     "countries": [
+      "LU"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "LU"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-mt",
+     "countries": [
+      "MT"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "MT"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-nl",
+     "countries": [
+      "NL"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "NL"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-pl",
+     "countries": [
+      "PL"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "PL"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-pt",
+     "countries": [
+      "PT"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "PT"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ro",
+     "countries": [
+      "RO"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "RO"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-sk",
+     "countries": [
+      "SK"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "SK"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-si",
+     "countries": [
+      "SI"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "SI"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-es",
+     "countries": [
+      "ES"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "ES"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-se",
+     "countries": [
+      "SE"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "SE"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-is",
+     "countries": [
+      "IS"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "IS"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-no",
+     "countries": [
+      "NO"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "NO"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ch",
+     "countries": [
+      "CH"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "CH"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-li",
+     "countries": [
+      "LI"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "LI"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-gb",
+     "countries": [
+      "GB"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "GB"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ua",
+     "countries": [
+      "UA"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-md",
+     "countries": [
+      "MD"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "MD"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-rs",
+     "countries": [
+      "RS"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "RS"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-ba",
+     "countries": [
+      "BA"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "BA"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-me",
+     "countries": [
+      "ME"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "ME"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-mk",
+     "countries": [
+      "MK"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "MK"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-origin-al",
+     "countries": [
+      "AL"
+     ],
+     "when": {
+      "citizenships": {
+       "includes": "AL"
+      }
+     },
+     "status": "origin",
+     "detail": {
+      "reason": "Your country of nationality."
+     }
+    },
+    {
+     "id": "ua-dk-eu-citizen",
+     "countries": [
+      "DK"
+     ],
+     "when": {
+      "citizenships": {
+       "includes_any": [
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PL",
+        "PT",
+        "RO",
+        "SK",
+        "SI",
+        "ES",
+        "SE"
+       ]
+      }
+     },
+     "status": "unknown",
+     "detail": {
+      "reason": "As an EU citizen you have your own right to move and live in Denmark, with conditions. Denmark's special rules for Ukrainians are not researched for EU citizens.",
+      "basis": [
+       "Article 21(1) TFEU (OJ C 202, 7.6.2016)",
+       "Council Implementing Decision (EU) 2022/382, recital 26"
+      ],
+      "sources": [
+       "eurlex-tfeu-21",
+       "eurlex-2022-382"
+      ],
+      "last_verified": "2026-12-23"
      }
     },
     {
@@ -439,6 +1528,9 @@
       "DK"
      ],
      "when": {
+      "citizenships": {
+       "includes": "UA"
+      },
       "ua_military_obligation": [
        "yes"
       ],
@@ -466,39 +1558,93 @@
      "countries": [
       "DK"
      ],
-     "when": {},
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      }
+     },
      "status": "unknown",
      "detail": {
       "reason": "Denmark runs its own scheme outside the EU directive. Its rules for your situation are not verified yet."
      }
     },
     {
-     "id": "ua-holds",
-     "countries": "EU27",
-     "when": {
-      "ua_holds_tp": [
-       "yes"
-      ]
-     },
-     "status": "ok",
+     "id": "ua-other-dk",
+     "countries": [
+      "DK"
+     ],
+     "when": {},
+     "status": "unknown",
      "detail": {
-      "reason": "People who already held temporary protection and kept it without a break are not affected by the new requirement. Protection runs to 4 March 2028.",
-      "caveat": "The decision protects people who held protection before or on 4 August 2026 and keep it in the same member state. Whether the exemption carries over when you move to another EU state is not verified yet.",
+      "reason": "Denmark is not bound by the EU decision on temporary protection. Its rules for people who are not Ukrainian citizens are not researched yet.",
       "basis": [
-       "Council Implementing Decision (EU) 2026/1912"
+       "Council Implementing Decision (EU) 2022/382, recital 26"
       ],
       "sources": [
-       "eurlex-2026-1912",
-       "eprs-2026-791473"
+       "eurlex-2022-382",
+       "eurlex-2026-1912"
       ],
-      "effective": "2026-08-05",
-      "last_verified": "2026-10-22"
+      "last_verified": "2026-12-23"
+     }
+    },
+    {
+     "id": "ua-other-eu-citizen",
+     "countries": "EU27",
+     "when": {
+      "citizenships": {
+       "includes_any": [
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PL",
+        "PT",
+        "RO",
+        "SK",
+        "SI",
+        "ES",
+        "SE"
+       ]
+      }
+     },
+     "status": "na",
+     "detail": {
+      "reason": "EU temporary protection is not for EU citizens. As an EU citizen you have your own right to move and live in EU countries, with conditions.",
+      "basis": [
+       "Council Directive 2001/55/EC, art. 2(c)",
+       "Article 21(1) TFEU (OJ C 202, 7.6.2016)"
+      ],
+      "sources": [
+       "eurlex-2001-55",
+       "eurlex-2022-382",
+       "eurlex-tfeu-21"
+      ],
+      "last_verified": "2026-12-23"
      }
     },
     {
      "id": "ua-not-affected",
      "countries": "EU27",
      "when": {
+      "citizenships": {
+       "includes": "UA"
+      },
       "ua_military_obligation": [
        "no"
       ]
@@ -506,21 +1652,29 @@
      "status": "ok",
      "detail": {
       "reason": "Temporary protection is extended to 4 March 2028. The new exit-proof requirement does not apply to you.",
+      "caveat": "This is for Ukrainians who lived in Ukraine before 24 February 2022 and had to leave on or after that day because of the Russian invasion. A country may also cover others: ask its authority.",
       "basis": [
-       "Council Implementing Decision (EU) 2026/1912"
+       "Council Implementing Decision (EU) 2026/1912",
+       "Council Implementing Decision (EU) 2022/382, art. 2(1)(a)",
+       "Council Directive 2001/55/EC, art. 7(1)"
       ],
       "sources": [
        "eurlex-2026-1912",
-       "eprs-2026-791473"
+       "eprs-2026-791473",
+       "eurlex-2022-382",
+       "eurlex-2001-55"
       ],
       "effective": "2026-08-05",
-      "last_verified": "2026-10-22"
+      "last_verified": "2026-12-23"
      }
     },
     {
      "id": "ua-exit-proof",
      "countries": "EU27",
      "when": {
+      "citizenships": {
+       "includes": "UA"
+      },
       "ua_exit_proof": [
        "yes"
       ]
@@ -528,15 +1682,20 @@
      "status": "ok",
      "detail": {
       "reason": "Temporary protection is extended to 4 March 2028. With proof of a legal exit, the new requirement is met.",
+      "caveat": "This is for Ukrainians who lived in Ukraine before 24 February 2022 and had to leave on or after that day because of the Russian invasion. A country may also cover others: ask its authority.",
       "basis": [
-       "Council Implementing Decision (EU) 2026/1912"
+       "Council Implementing Decision (EU) 2026/1912",
+       "Council Implementing Decision (EU) 2022/382, art. 2(1)(a)",
+       "Council Directive 2001/55/EC, art. 7(1)"
       ],
       "sources": [
        "eurlex-2026-1912",
-       "eprs-2026-791473"
+       "eprs-2026-791473",
+       "eurlex-2022-382",
+       "eurlex-2001-55"
       ],
       "effective": "2026-08-05",
-      "last_verified": "2026-10-22"
+      "last_verified": "2026-12-23"
      }
     },
     {
@@ -544,27 +1703,68 @@
      "countries": [
       "HU"
      ],
-     "when": {},
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      }
+     },
      "status": "ok",
      "detail": {
       "reason": "Hungary told the European Commission it will use the discretion EU law allows and keep granting temporary protection to Ukrainians who cannot prove they fulfilled their military obligations.",
-      "caveat": "Each application is still decided individually. This is not a guarantee. Confirmed by news reports and a second-hand UNHCR quote only; the Hungarian text is not verified.",
+      "caveat": "Each application is still decided individually. This is not a guarantee. Confirmed by news reports and a second-hand UNHCR quote only; the Hungarian text is not verified. This is for Ukrainians who lived in Ukraine before 24 February 2022 and had to leave on or after that day because of the Russian invasion. A country may also cover others: ask its authority. In the EU country where you held protection on 4 August 2026, and have kept it without a break since, you keep it until 4 March 2028 without the new proof.",
       "basis": [
        "Government Resolution 145/2026 of 4 September (HU), as reported",
-       "Council Implementing Decision (EU) 2026/1912"
+       "Council Implementing Decision (EU) 2026/1912, Art. 2, as corrected (OJ L 2026/90680)",
+       "Council Implementing Decision (EU) 2022/382, art. 2(1)(a)",
+       "Council Directive 2001/55/EC, art. 7(1)"
       ],
       "sources": [
        "unhcr-hu-tp",
-       "visitukraine-9700"
+       "visitukraine-9700",
+       "eurlex-2022-382",
+       "eurlex-2001-55",
+       "eurlex-2026-1912",
+       "eurlex-2026-90680"
       ],
       "effective": "2026-08-05",
-      "last_verified": "2026-10-22"
+      "last_verified": "2026-12-23"
+     }
+    },
+    {
+     "id": "ua-holds",
+     "countries": "EU27",
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      },
+      "ua_holds_tp": [
+       "yes"
+      ]
+     },
+     "status": "unknown",
+     "detail": {
+      "reason": "In the EU country where you held protection on 4 August 2026, and have kept it without a break since, you keep it until 4 March 2028 without the new proof.",
+      "caveat": "In another EU country that applies the new requirement, it applies to you: you may need proof that you met your Ukrainian military obligations.",
+      "basis": [
+       "Council Implementing Decision (EU) 2026/1912, Art. 2, as corrected (OJ L 2026/90680)"
+      ],
+      "sources": [
+       "eurlex-2026-1912",
+       "eurlex-2026-90680",
+       "eprs-2026-791473"
+      ],
+      "effective": "2026-08-05",
+      "last_verified": "2026-12-23"
      }
     },
     {
      "id": "ua-eu-rule",
      "countries": "EU27",
-     "when": {},
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      }
+     },
      "status": "restricted",
      "detail": {
       "reason": "Since 5 August 2026, new applicants must show they fulfilled Ukrainian military obligations or left legally. Without that, temporary protection is not granted. An individual asylum application remains possible.",
@@ -583,6 +1783,38 @@
     {
      "id": "ua-non-eu",
      "countries": "COVERED",
+     "when": {
+      "citizenships": {
+       "includes": "UA"
+      }
+     },
+     "status": "unknown",
+     "detail": {
+      "reason": "Not part of the EU temporary protection scheme. National rules are not researched yet."
+     }
+    },
+    {
+     "id": "ua-other-eu",
+     "countries": "EU27",
+     "when": {},
+     "status": "unknown",
+     "detail": {
+      "reason": "Our answers here are for Ukrainian citizens. EU temporary protection can also cover other people, including stateless people, who had to leave Ukraine from 24 February 2022 because of the Russian invasion. Protection runs to 4 March 2028. Ask the authority of this country.",
+      "caveat": "It covers people who had international or similar national protection in Ukraine before 24 February 2022. It also covers certain family members of Ukrainians or of those people, if the family already lived in Ukraine before 24 February 2022: a spouse, or an unmarried partner where the country treats couples alike, minor unmarried children, and other close relatives who lived in the household and depended on them. People who can prove that they lived legally in Ukraine before 24 February 2022 with a valid permanent residence permit, and who cannot safely return to their home country or region, get it or adequate protection under national law. A country may also cover other people who lived legally in Ukraine and cannot safely return.",
+      "basis": [
+       "Council Implementing Decision (EU) 2022/382, art. 2",
+       "Council Implementing Decision (EU) 2026/1912"
+      ],
+      "sources": [
+       "eurlex-2022-382",
+       "eurlex-2026-1912"
+      ],
+      "last_verified": "2026-12-23"
+     }
+    },
+    {
+     "id": "ua-other-non-eu",
+     "countries": "COVERED",
      "when": {},
      "status": "unknown",
      "detail": {
@@ -594,9 +1826,9 @@
     {
      "id": "ua-tip-asylum",
      "when": {
-      "nat": [
-       "UA"
-      ],
+      "citizenships": {
+       "includes": "UA"
+      },
       "ua_military_obligation": [
        "yes"
       ],
@@ -608,7 +1840,7 @@
       ]
      },
      "tag": "Fallback",
-     "text": "Asylum stays open in every EU state, decided case by case. Legal-aid services advise on an individual application before travel.",
+     "text": "If you have no EU citizenship: asylum stays open in every EU state, decided case by case. Legal-aid services advise on an individual application before travel.",
      "sources": [
       "eurlex-2001-55"
      ],
@@ -617,16 +1849,21 @@
     {
      "id": "ua-tip-move",
      "when": {
-      "nat": [
-       "UA"
-      ],
+      "citizenships": {
+       "includes": "UA"
+      },
       "ua_holds_tp": [
        "yes"
       ]
      },
      "tag": "Caveat",
-     "text": "The exemption covers holders without a break in status. Whether it survives a move to another EU state is not verified yet.",
-     "status": "verified"
+     "text": "If you have no EU citizenship: the exemption applies only in the EU country where you held protection on 4 August 2026 and have kept it without a break since. If you apply in another EU country that applies the new requirement, the exemption does not carry over. If you have military obligations, you may need the proof there. Moving to another EU country can affect your protection: ask the authority there before you move.",
+     "status": "verified",
+     "sources": [
+      "eurlex-2001-55",
+      "eurlex-2026-1912",
+      "eurlex-2026-90680"
+     ]
     },
     {
      "id": "ua-tip-passport-expired",
@@ -636,7 +1873,7 @@
       ]
      },
      "tag": "Documents",
-     "text": "Whether an expired passport is accepted for a new temporary-protection application is not researched yet. In Germany, fulfilling military service counts as a reasonable step to get a new passport unless there are compelling reasons against it.",
+     "text": "Whether an expired passport is accepted for a new temporary-protection application is not researched yet. In Germany, fulfilling military service counts as a reasonable step to get a new passport unless there are compelling reasons against it. If you had refugee status or similar protection in Ukraine, get legal advice before you contact the authorities of your country of nationality.",
      "sources": [
       "aufenthv-5"
      ],
@@ -645,7 +1882,7 @@
    ],
    "uses": [
     {
-     "fact": "nat",
+     "fact": "citizenships",
      "role": "about"
     },
     {
@@ -691,14 +1928,15 @@
       }
      },
      "severity": "warning",
-     "text": "Your passport expires in {passport_until}, before temporary protection ends (4 Mar 2028). A renewal would fall within the protection period."
+     "text": "Your passport expires in {passport_until}, before temporary protection ends (4 Mar 2028). If you have no EU citizenship, a renewal would fall within the protection period. If you had refugee status or similar protection in Ukraine, get legal advice before you contact the authorities of your country of nationality."
     }
    ]
   },
   {
    "id": "eu-blue-card",
    "title": "EU Blue Card",
-   "summary": "Work permit for graduates with a job offer",
+   "reason_first": ["ok"],
+   "summary": "Work permit for graduates with a job offer. Country details are being completed.",
    "data_badge": "draft",
    "defaults": {
     "degree": "uni",
@@ -791,25 +2029,1262 @@
      },
      "status": "ok",
      "detail": {
-      "reason": "A university degree plus a binding job offer above the salary threshold qualifies. The card itself needs no German.",
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a university degree plus a binding job offer above the salary threshold qualifies. The card itself needs no German.",
       "caveat": "The salary threshold changes every year and is published in the Federal Gazette. Other conditions of § 18g, such as a job that matches the qualification, also apply.",
       "basis": [
-       "§ 18g AufenthG"
+       "§ 18g AufenthG",
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
       ],
       "sources": [
        "aufenthg-18g",
-       "mig-bluecard"
+       "mig-bluecard",
+       "eurlex-2021-1883"
       ],
       "last_verified": "2026-10-22"
      }
     },
     {
-     "id": "bc-eu-todo",
-     "countries": "EU27",
-     "when": {},
+     "id": "bc-at-nodegree",
+     "countries": [
+      "AT"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Austria, IT specialists can replace the degree with 3 years of relevant experience at academic level within the last 7 years.",
+      "caveat": "Salary threshold: €55,678 per year (2026). Permanent residence, fastest verified route (60 months): Long-Term Resident EU permit after 5 years in Austria in total; Blue Card 2 years, then Red-White-Red Card Plus (apply after 21 months of work), valid 3 years. Conditions: German B1 certificate among other prerequisites.",
+      "sources": [
+       "eurlex-2021-1883",
+       "at-workinaustria-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-at-nooffer",
+     "countries": [
+      "AT"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €55,678 per year (2026). Permanent residence, fastest verified route (60 months): Long-Term Resident EU permit after 5 years in Austria in total; Blue Card 2 years, then Red-White-Red Card Plus (apply after 21 months of work), valid 3 years. Conditions: German B1 certificate among other prerequisites.",
+      "sources": [
+       "eurlex-2021-1883",
+       "at-workinaustria-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-at-ok",
+     "countries": [
+      "AT"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €55,678 per year (2026). Permanent residence, fastest verified route (60 months): Long-Term Resident EU permit after 5 years in Austria in total; Blue Card 2 years, then Red-White-Red Card Plus (apply after 21 months of work), valid 3 years. Conditions: German B1 certificate among other prerequisites.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "at-workinaustria-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-be-nodegree",
+     "countries": [
+      "BE"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Flanders, management and ICT specialists can replace the degree with 3 years of relevant experience within the last 7 years.",
+      "caveat": "Salary threshold: €56,976 per year (2026). This is the Brussels region. Other regions set their own thresholds (Flanders: higher). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "be-brussels-bc",
+       "be-flanders-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-be-nooffer",
+     "countries": [
+      "BE"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €56,976 per year (2026). This is the Brussels region. Other regions set their own thresholds (Flanders: higher). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "be-brussels-bc",
+       "be-flanders-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-be-ok",
+     "countries": [
+      "BE"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €56,976 per year (2026). This is the Brussels region. Other regions set their own thresholds (Flanders: higher). Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "be-brussels-bc",
+       "be-flanders-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fr-nodegree",
+     "countries": [
+      "FR"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In France, relevant professional experience can replace it: 5 years comparable professional experience instead of a 3-year higher education diploma; for professions listed by order, 3 years within the last 7.",
+      "caveat": "Salary threshold: €59,373 per year (2026). Permanent residence, fastest verified route (60 months): Carte de résident longue durée-UE (10 years): 2 years on the French Blue Card plus at least 3 years earlier continuous regular residence in France or another EU state (Blue Card, national highly qualified card, researcher, protection). Conditions: Total 5 years continuous; absences up to 12 consecutive and 18 total months allowed; republican integration (Art. L413-7); stable regular sufficient resources (Art. L426-17).",
+      "basis": [
+       "Art. L421-12 CESEDA"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "fr-service-public-bc",
+       "fr-ceseda-l421-12"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fr-nooffer",
+     "countries": [
+      "FR"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €59,373 per year (2026). Permanent residence, fastest verified route (60 months): Carte de résident longue durée-UE (10 years): 2 years on the French Blue Card plus at least 3 years earlier continuous regular residence in France or another EU state (Blue Card, national highly qualified card, researcher, protection). Conditions: Total 5 years continuous; absences up to 12 consecutive and 18 total months allowed; republican integration (Art. L413-7); stable regular sufficient resources (Art. L426-17).",
+      "basis": [
+       "Art. L421-12 CESEDA"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "fr-service-public-bc",
+       "fr-ceseda-l421-12"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fr-ok",
+     "countries": [
+      "FR"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €59,373 per year (2026). Permanent residence, fastest verified route (60 months): Carte de résident longue durée-UE (10 years): 2 years on the French Blue Card plus at least 3 years earlier continuous regular residence in France or another EU state (Blue Card, national highly qualified card, researcher, protection). Conditions: Total 5 years continuous; absences up to 12 consecutive and 18 total months allowed; republican integration (Art. L413-7); stable regular sufficient resources (Art. L426-17).",
+      "basis": [
+       "Art. L421-12 CESEDA",
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "fr-service-public-bc",
+       "fr-ceseda-l421-12"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-lu-nodegree-nooffer",
+     "countries": [
+      "LU"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ],
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "In Luxembourg a degree is not always required: you must show the professional qualifications for the activity in your contract, or that you meet the conditions for the profession. Check with the authority. Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "lu-guichet-blue-card-en"
+      ],
+      "last_verified": "2026-12-23"
+     }
+    },
+    {
+     "id": "bc-lu-nodegree",
+     "countries": [
+      "LU"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
      "status": "unknown",
      "detail": {
-      "reason": "Blue Card rules for this country are not researched yet."
+      "reason": "In Luxembourg a degree is not always required: you must show the professional qualifications for the activity in your contract, or that you meet the conditions for the profession. Check with the authority.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "lu-guichet-blue-card-en"
+      ],
+      "last_verified": "2026-12-23"
+     }
+    },
+    {
+     "id": "bc-lu-nooffer",
+     "countries": [
+      "LU"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "lu-guichet-blue-card-en"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-lu-ok",
+     "countries": [
+      "LU"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "lu-guichet-blue-card-en"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-nl-nodegree",
+     "countries": [
+      "NL"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold: €71,304 per year (2026). Reduced threshold for recent graduates (application within 3 years of graduation): €57,048 per year. Permanent residence, fastest verified route (60 months): EU long-term resident permit. Blue Card rule: 2 consecutive years in NL on a Blue Card after 12 months on a Blue Card in another EU state, 5 years in the EU in total; or 5 years in NL while holding a Blue Card. Conditions: Sufficient independent income, civic integration, BRP registration, public order. Absences from the EU at most 12 consecutive and 18 total months (standard rule: 6 consecutive, 10 total).",
+      "sources": [
+       "eurlex-2021-1883",
+       "nl-ind-required-amounts",
+       "nl-ind-ltr"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-nl-nooffer",
+     "countries": [
+      "NL"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €71,304 per year (2026). Reduced threshold for recent graduates (application within 3 years of graduation): €57,048 per year. Permanent residence, fastest verified route (60 months): EU long-term resident permit. Blue Card rule: 2 consecutive years in NL on a Blue Card after 12 months on a Blue Card in another EU state, 5 years in the EU in total; or 5 years in NL while holding a Blue Card. Conditions: Sufficient independent income, civic integration, BRP registration, public order. Absences from the EU at most 12 consecutive and 18 total months (standard rule: 6 consecutive, 10 total).",
+      "sources": [
+       "eurlex-2021-1883",
+       "nl-ind-required-amounts",
+       "nl-ind-ltr"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-nl-ok",
+     "countries": [
+      "NL"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €71,304 per year (2026). Reduced threshold for recent graduates (application within 3 years of graduation): €57,048 per year. Permanent residence, fastest verified route (60 months): EU long-term resident permit. Blue Card rule: 2 consecutive years in NL on a Blue Card after 12 months on a Blue Card in another EU state, 5 years in the EU in total; or 5 years in NL while holding a Blue Card. Conditions: Sufficient independent income, civic integration, BRP registration, public order. Absences from the EU at most 12 consecutive and 18 total months (standard rule: 6 consecutive, 10 total).",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "nl-ind-required-amounts",
+       "nl-ind-ltr"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fi-nodegree",
+     "countries": [
+      "FI"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold: €47,244 per year (2026). Permanent residence, fastest verified route (48 months): Permanent residence permit, 4-year paths: taxable income of at least EUR 40,000 in the latest completed tax assessment; or a master's, licentiate or doctoral degree recognised in Finland plus 2 years of work history in Finland; or C1 Finnish or Swedish plus 3 years of work history in Finland. Conditions: a continuous A permit, and you must apply from inside Finland. These rules apply to applications from 8 January 2026. The standard route takes 6 years and needs B1 and 2 years of work history.",
+      "sources": [
+       "eurlex-2021-1883",
+       "fi-migri-income",
+       "fi-migri-permanent"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fi-nooffer",
+     "countries": [
+      "FI"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €47,244 per year (2026). Permanent residence, fastest verified route (48 months): Permanent residence permit, 4-year paths: taxable income of at least EUR 40,000 in the latest completed tax assessment; or a master's, licentiate or doctoral degree recognised in Finland plus 2 years of work history in Finland; or C1 Finnish or Swedish plus 3 years of work history in Finland. Conditions: a continuous A permit, and you must apply from inside Finland. These rules apply to applications from 8 January 2026. The standard route takes 6 years and needs B1 and 2 years of work history.",
+      "sources": [
+       "eurlex-2021-1883",
+       "fi-migri-income",
+       "fi-migri-permanent"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-fi-ok",
+     "countries": [
+      "FI"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €47,244 per year (2026). Permanent residence, fastest verified route (48 months): Permanent residence permit, 4-year paths: taxable income of at least EUR 40,000 in the latest completed tax assessment; or a master's, licentiate or doctoral degree recognised in Finland plus 2 years of work history in Finland; or C1 Finnish or Swedish plus 3 years of work history in Finland. Conditions: a continuous A permit, and you must apply from inside Finland. These rules apply to applications from 8 January 2026. The standard route takes 6 years and needs B1 and 2 years of work history.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "fi-migri-income",
+       "fi-migri-permanent"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-se-nodegree",
+     "countries": [
+      "SE"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Sweden, at least 5 years of relevant work experience can replace it.",
+      "caveat": "Salary threshold: SEK 643,500 per year (2026). Permanent residence, fastest verified route (36 months): Permanent residence permit after 36 months on an EU Blue Card in Sweden; combinations with research permits (36 months continuous) or work/ICT/seasonal permits (48 months) also possible. Conditions: Blue Card time in other EU states does not count. Salary must meet the threshold and terms must match collective agreements for the whole period. Self-support required (6,243 SEK/month left after housing, 2026). Law-abiding conduct. Passport. No language requirement stated.",
+      "sources": [
+       "eurlex-2021-1883",
+       "se-mv-blakort",
+       "se-mv-blakort-extend"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-se-nooffer",
+     "countries": [
+      "SE"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: SEK 643,500 per year (2026). Permanent residence, fastest verified route (36 months): Permanent residence permit after 36 months on an EU Blue Card in Sweden; combinations with research permits (36 months continuous) or work/ICT/seasonal permits (48 months) also possible. Conditions: Blue Card time in other EU states does not count. Salary must meet the threshold and terms must match collective agreements for the whole period. Self-support required (6,243 SEK/month left after housing, 2026). Law-abiding conduct. Passport. No language requirement stated.",
+      "sources": [
+       "eurlex-2021-1883",
+       "se-mv-blakort",
+       "se-mv-blakort-extend"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-se-ok",
+     "countries": [
+      "SE"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: SEK 643,500 per year (2026). Permanent residence, fastest verified route (36 months): Permanent residence permit after 36 months on an EU Blue Card in Sweden; combinations with research permits (36 months continuous) or work/ICT/seasonal permits (48 months) also possible. Conditions: Blue Card time in other EU states does not count. Salary must meet the threshold and terms must match collective agreements for the whole period. Self-support required (6,243 SEK/month left after housing, 2026). Law-abiding conduct. Passport. No language requirement stated.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "se-mv-blakort",
+       "se-mv-blakort-extend"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-it-nodegree",
+     "countries": [
+      "IT"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Italy, relevant professional experience can replace it: 5 years of relevant professional experience; ICT managers and specialists need 3 years within the last 7.",
+      "caveat": "Salary threshold: €33,500 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "it-ec-portal"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-it-nooffer",
+     "countries": [
+      "IT"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €33,500 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "it-ec-portal"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-it-ok",
+     "countries": [
+      "IT"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €33,500 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "it-ec-portal"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-mt-nodegree",
+     "countries": [
+      "MT"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Malta, at least 10 years of relevant professional experience in the sector of the contract can replace it.",
+      "caveat": "Salary threshold: €34,956 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "mt-ec-portal",
+       "mt-identita-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-mt-nooffer",
+     "countries": [
+      "MT"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €34,956 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "mt-ec-portal",
+       "mt-identita-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-mt-ok",
+     "countries": [
+      "MT"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €34,956 (2024 figure; the current amount may be higher, check the national authority). Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "mt-ec-portal",
+       "mt-identita-bc"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cy-nodegree",
+     "countries": [
+      "CY"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "In Cyprus the EU Blue Card is only available for jobs in ICT, pharmaceutical research and shipping. Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "cy-govcy-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cy-nooffer",
+     "countries": [
+      "CY"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "In Cyprus the EU Blue Card is only available for jobs in ICT, pharmaceutical research and shipping. Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "cy-govcy-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cy-ok",
+     "countries": [
+      "CY"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "In Cyprus the EU Blue Card is only available for jobs in ICT, pharmaceutical research and shipping. Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "cy-govcy-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-pl-nodegree",
+     "countries": [
+      "PL"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold: PLN 160,264.08 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "pl-mos-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-pl-nooffer",
+     "countries": [
+      "PL"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: PLN 160,264.08 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "pl-mos-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-pl-ok",
+     "countries": [
+      "PL"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: PLN 160,264.08 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "pl-mos-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cz-nodegree",
+     "countries": [
+      "CZ"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Czechia, higher vocational education of at least 3 years, or a higher vocational skill, can also count. Check the conditions with the Ministry of the Interior.",
+      "caveat": "Salary threshold: CZK 885,870 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "cz-zakonyprolidi-326",
+       "cz-zakonyprolidi-44-2026"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cz-nooffer",
+     "countries": [
+      "CZ"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: CZK 885,870 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "cz-zakonyprolidi-326",
+       "cz-zakonyprolidi-44-2026"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-cz-ok",
+     "countries": [
+      "CZ"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: CZK 885,870 per year (2026). Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "cz-zakonyprolidi-326",
+       "cz-zakonyprolidi-44-2026"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-hu-nodegree",
+     "countries": [
+      "HU"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Hungary, a relevant high level of professional experience is accepted. ICT managers and specialists need at least 3 years in the last 7 years.",
+      "caveat": "Salary threshold: HUF 12,012,576 per year (2026). Reduced threshold for preferred occupations: HUF 9,610,056 per year. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "hu-oif-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-hu-nooffer",
+     "countries": [
+      "HU"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: HUF 12,012,576 per year (2026). Reduced threshold for preferred occupations: HUF 9,610,056 per year. Permanent-residence route not verified yet; check the national immigration authority.",
+      "sources": [
+       "eurlex-2021-1883",
+       "hu-oif-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-hu-ok",
+     "countries": [
+      "HU"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: HUF 12,012,576 per year (2026). Reduced threshold for preferred occupations: HUF 9,610,056 per year. Permanent-residence route not verified yet; check the national immigration authority.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "hu-oif-bluecard"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-bg-nodegree",
+     "countries": [
+      "BG"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification. In Bulgaria, ICT managers and specialists can replace the degree with 3 years of experience within the last 7 years, in a role requiring a degree. For other positions, 5 years at a level comparable to a degree count. A degree means at least 3 academic years.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident status after 5 years of continuous legal residence in the EU as a Blue Card holder, researcher, student or beneficiary of international protection, with the last 2 years in Bulgaria as a Blue Card holder. Conditions: Absences under 12 consecutive months and no more than 18 in total do not break continuity. Language level not stated on the page.",
+      "sources": [
+       "eurlex-2021-1883",
+       "bg-az-sinya-karta"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-bg-nooffer",
+     "countries": [
+      "BG"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident status after 5 years of continuous legal residence in the EU as a Blue Card holder, researcher, student or beneficiary of international protection, with the last 2 years in Bulgaria as a Blue Card holder. Conditions: Absences under 12 consecutive months and no more than 18 in total do not break continuity. Language level not stated on the page.",
+      "sources": [
+       "eurlex-2021-1883",
+       "bg-az-sinya-karta"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-bg-ok",
+     "countries": [
+      "BG"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident status after 5 years of continuous legal residence in the EU as a Blue Card holder, researcher, student or beneficiary of international protection, with the last 2 years in Bulgaria as a Blue Card holder. Conditions: Absences under 12 consecutive months and no more than 18 in total do not break continuity. Language level not stated on the page.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "bg-az-sinya-karta"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-ee-nodegree",
+     "countries": [
+      "EE"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident's residence permit after 5 years on a temporary permit immediately before applying. Conditions: Estonian B1 by exam, exempt with Estonian-language education or under 15 or over 65. Special conditions for Blue Card holders exist; check with the Police and Border Guard Board (PPA).",
+      "sources": [
+       "eurlex-2021-1883",
+       "ee-ppa-longterm"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-ee-nooffer",
+     "countries": [
+      "EE"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident's residence permit after 5 years on a temporary permit immediately before applying. Conditions: Estonian B1 by exam, exempt with Estonian-language education or under 15 or over 65. Special conditions for Blue Card holders exist; check with the Police and Border Guard Board (PPA).",
+      "sources": [
+       "eurlex-2021-1883",
+       "ee-ppa-longterm"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-ee-ok",
+     "countries": [
+      "EE"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent residence, fastest verified route (60 months): Long-term resident's residence permit after 5 years on a temporary permit immediately before applying. Conditions: Estonian B1 by exam, exempt with Estonian-language education or under 15 or over 65. Special conditions for Blue Card holders exist; check with the Police and Border Guard Board (PPA).",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "ee-ppa-longterm"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-lv-nodegree",
+     "countries": [
+      "LV"
+     ],
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold: €32,676 per year (2026). Reduced threshold for shortage occupations: €26,136 per year. Permanent residence, fastest verified route (60 months): Permanent residence under Art. 31(1) after 5 years of continuous residence in Latvia. For Blue Card holders, up to 3 years in another EU state count if at least 2 years were spent in Latvia on the Blue Card (Art. 31(4)2). Conditions: Latvian at least A2, a Latvian culture and history course, and sufficient means of subsistence.",
+      "basis": [
+       "Imigrācijas likums Art. 31"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "lv-pmlp-subsistence",
+       "lv-immigration-law"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-lv-nooffer",
+     "countries": [
+      "LV"
+     ],
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold: €32,676 per year (2026). Reduced threshold for shortage occupations: €26,136 per year. Permanent residence, fastest verified route (60 months): Permanent residence under Art. 31(1) after 5 years of continuous residence in Latvia. For Blue Card holders, up to 3 years in another EU state count if at least 2 years were spent in Latvia on the Blue Card (Art. 31(4)2). Conditions: Latvian at least A2, a Latvian culture and history course, and sufficient means of subsistence.",
+      "basis": [
+       "Imigrācijas likums Art. 31"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "lv-pmlp-subsistence",
+       "lv-immigration-law"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-lv-ok",
+     "countries": [
+      "LV"
+     ],
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold: €32,676 per year (2026). Reduced threshold for shortage occupations: €26,136 per year. Permanent residence, fastest verified route (60 months): Permanent residence under Art. 31(1) after 5 years of continuous residence in Latvia. For Blue Card holders, up to 3 years in another EU state count if at least 2 years were spent in Latvia on the Blue Card (Art. 31(4)2). Conditions: Latvian at least A2, a Latvian culture and history course, and sufficient means of subsistence.",
+      "basis": [
+       "Imigrācijas likums Art. 31",
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883",
+       "lv-pmlp-subsistence",
+       "lv-immigration-law"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-eu-nodegree",
+     "countries": "BC25",
+     "when": {
+      "degree": [
+       "none",
+       "voc"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "The EU Blue Card directive usually needs a higher-education qualification.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority. Country details are being completed.",
+      "sources": [
+       "eurlex-2021-1883"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-eu-nooffer",
+     "countries": "BC25",
+     "when": {
+      "bc_job_offer": [
+       "no"
+      ]
+     },
+     "status": "restricted",
+     "detail": {
+      "reason": "A binding job offer or employment contract above the salary threshold is required before you can apply. The directive sets a minimum of six months.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority. Country details are being completed.",
+      "sources": [
+       "eurlex-2021-1883"
+      ],
+      "last_verified": "2026-11-16"
+     }
+    },
+    {
+     "id": "bc-eu-ok",
+     "countries": "BC25",
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "status": "ok",
+     "detail": {
+      "reason": "Qualifies, if you do not have temporary or national protection and are not waiting for a decision on a protection application. In that case, a higher-education qualification plus a binding job offer above the salary threshold qualifies under the EU Blue Card directive.",
+      "caveat": "Salary threshold not verified yet; check the national immigration authority. Permanent-residence route not verified yet; check the national immigration authority. Country details are being completed.",
+      "basis": [
+       "Art. 3(2)(a) and (b) Directive (EU) 2021/1883"
+      ],
+      "sources": [
+       "eurlex-2021-1883"
+      ],
+      "last_verified": "2026-11-16"
      }
     },
     {
@@ -823,6 +3298,17 @@
     }
    ],
    "tips": [
+    {
+     "id": "bc-tip-protection",
+     "when": {},
+     "beside_summary": true,
+     "tag": "EU Blue Card",
+     "text": "If you have temporary protection or a protection status under a country's own law, or are waiting for a decision on an asylum or other protection application, you cannot get an EU Blue Card while that lasts. Some countries have other work permits for people in this situation; we have not checked them. Get legal advice before you give up protection or withdraw an application.",
+     "status": "verified",
+     "sources": [
+      "eurlex-2021-1883"
+     ]
+    },
     {
      "id": "bc-tip-b1",
      "when": {
@@ -840,6 +3326,44 @@
      "text": "With a German B1 certificate, Germany grants the settlement permit after 21 months instead of 27.",
      "status": "verified",
      "sources": [
+      "aufenthg-18c",
+      "aufenthg-2"
+     ]
+    },
+    {
+     "id": "bc-tip-second-state",
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "tag": "EU · second state",
+     "text": "After 12 months with a Blue Card you can move to another EU country for a Blue Card there under simplified rules (Art. 21, Directive 2021/1883).",
+     "status": "draft",
+     "sources": [
+      "eurlex-2021-1883"
+     ]
+    },
+    {
+     "id": "bc-tip-fast-pr",
+     "when": {
+      "degree": [
+       "uni"
+      ],
+      "bc_job_offer": [
+       "yes"
+      ]
+     },
+     "tag": "Permanent residence",
+     "text": "Some countries grant permanent residence faster than the usual five years. Sweden: after 36 months on a Swedish Blue Card; time in other EU states does not count, and the salary threshold and collective-agreement terms must be met throughout. Finland: after 48 months, if you have taxable income of at least EUR 40,000 in the latest tax assessment, or a master's, licentiate or doctoral degree completed outside Finland and recognised in Finland plus 2 years of work history, or C1 language skills plus 3 years of work history. Germany: after 27 months, or 21 months with German B1.",
+     "status": "verified",
+     "sources": [
+      "se-mv-blakort-extend",
+      "fi-migri-permanent",
+      "pr-fi-degabr",
       "aufenthg-18c",
       "aufenthg-2"
      ]
@@ -863,8 +3387,10 @@
       ]
      },
      "tag": "Documents · DE",
-     "text": "A residence title needs a valid passport, so renewal is the normal route. If renewal is impossible or unreasonable for you, the foreigners’ authority can issue a Reiseausweis für Ausländer (§ 5 AufenthV). Applying too late does not count as unreasonable.",
+     "text": "If you apply for an EU Blue Card or have one: The card usually needs a valid passport or a recognised replacement document, so renewal is the normal route. If you have asylum, refugee status or another protection status, get legal advice before you contact the authorities of your home country. If renewal is impossible or unreasonable for you, the foreigners’ authority can issue a Reiseausweis für Ausländer (§ 5 AufenthV). Applying too late does not count as unreasonable.",
      "sources": [
+      "aufenthg-3",
+      "aufenthg-5",
       "aufenthv-5"
      ],
      "status": "verified"
@@ -927,7 +3453,7 @@
       }
      },
      "severity": "warning",
-     "text": "Your passport expires in {passport_until}. A residence title is normally not issued beyond your passport’s validity, so a passport renewed before the application allows a longer validity.",
+     "text": "Your passport expires in {passport_until}. A residence title is normally not issued beyond your passport’s validity, so a passport renewed before the application allows a longer validity. If you have asylum, refugee status or another protection status, get legal advice before you contact the authorities of your home country.",
      "status": "to-verify"
     }
    ]
@@ -941,6 +3467,10 @@
    "authorities_file": "authorities.de.v1.json",
    "country": "DE",
    "uses": [
+    {
+     "fact": "citizenships",
+     "role": "about"
+    },
     {
      "fact": "de_residence_since",
      "role": "about"
@@ -966,6 +3496,85 @@
      "role": "lever"
     }
    ],
+   "origin_citizenship": {
+    "UA": {
+     "outcome": "kept",
+     "title": "Ukraine",
+     "badge": "Kept (since 16 January 2026)",
+     "text": "Since 16 January 2026 Ukraine recognises multiple citizenship with states on a list set by the Cabinet of Ministers (Law No. 4502-IX; Resolution No. 1412). Germany has been on that list from the start, so an adult Ukrainian who naturalises in Germany keeps Ukrainian citizenship. In dealings with Ukraine such a person is treated only as a Ukrainian citizen. The list is a government resolution and can change, and proceedings on loss of citizenship opened before 16 January 2026 continue under the old rules. The State Migration Service of Ukraine can confirm the current position.",
+     "sources": [
+      "ua-law-4502",
+      "ua-kmu-1412",
+      "ua-dmsu-list"
+     ],
+     "last_verified": "2026-11-17"
+    },
+    "RU": {
+     "outcome": "unverified",
+     "title": "Russia",
+     "text": "Russia has its own rules on holding a second citizenship; the authorities of Russia can say how they apply.",
+     "sources": [],
+     "last_verified": "unverified"
+    },
+    "BY": {
+     "outcome": "kept_with_notice",
+     "title": "Belarus",
+     "text": "Belarus's citizenship law does not list acquiring a foreign citizenship as a ground for losing Belarusian citizenship (Art. 19). Belarus does not recognise the other citizenship (Art. 11).",
+     "notify": "Belarusian law requires informing the internal-affairs bodies or the diplomatic service within three months of receiving the foreign citizenship documents (Art. 11).",
+     "sources": [
+      "by-pravo"
+     ],
+     "last_verified": "2026-11-17"
+    },
+    "KZ": {
+     "outcome": "unverified",
+     "title": "Kazakhstan",
+     "text": "Kazakhstan has its own rules on holding a second citizenship; the authorities of Kazakhstan can say how they apply.",
+     "sources": [],
+     "last_verified": "unverified"
+    },
+    "GE": {
+     "outcome": "loss_procedure",
+     "title": "Georgia",
+     "badge": "Lost unless Georgia consents first",
+     "text": "A Georgian citizen who acquires another citizenship loses Georgian citizenship unless the Georgian state consented to keeping it before the new citizenship was acquired (Organic Law on Georgian Citizenship, Art. 21, 21¹). Consent is given if the person's connection with Georgia is considered credible. The loss is formalised by a Presidential decree (Art. 25). People who already lost Georgian citizenship this way can apply for restoration before 1 January 2029 (Art. 32², as amended by Organic Law No. 1934 of 8 December 2026). Conditions apply, including knowledge of Georgian; people whose disability makes a language check impossible are exempt from it. Georgian citizens for whom no decision on such a loss was taken before 15 August 2018 can apply before 1 January 2029 to keep their citizenship.",
+     "sources": [
+      "ge-matsne",
+      "ge-matsne-1934"
+     ],
+     "last_verified": "2026-12-22"
+    },
+    "MD": {
+     "outcome": "kept",
+     "title": "Moldova",
+     "text": "Moldova allows multiple citizenship. Acquiring another citizenship does not cause loss of Moldovan citizenship (Citizenship Law No. 253/2025, Art. 23).",
+     "sources": [
+      "md-legis-253",
+      "md-mfa"
+     ],
+     "last_verified": "2026-11-17"
+    },
+    "AM": {
+     "outcome": "kept",
+     "title": "Armenia",
+     "text": "Acquiring another citizenship does not end Armenian citizenship; it is not among the grounds for ending it (Citizenship Law, Art. 23). For Armenia a dual citizen is recognised only as an Armenian citizen (Art. 13¹). The law sets no general duty to report a second citizenship; a declaration is required only from people who seek or hold a post reserved for sole Armenian citizens.",
+     "sources": [
+      "am-arlis"
+     ],
+     "last_verified": "2026-11-17"
+    },
+    "AZ": {
+     "outcome": "loss_procedure",
+     "title": "Azerbaijan",
+     "badge": "Lost (by court decision)",
+     "text": "Voluntarily acquiring another state's citizenship is a ground for losing Azerbaijani citizenship (Citizenship Law, Art. 18). The loss is decided by a court, so it is not automatic. Azerbaijan does not recognise the other citizenship (Art. 10).",
+     "notify": "Azerbaijani law requires written notice to the relevant executive authority within one month of acquiring the other citizenship (Art. 10). The sentence that made a failure to notify a criminal offence was removed from the law in 2020 (Law No. 70-VIQD of 1 May 2020).",
+     "sources": [
+      "az-eqanun"
+     ],
+     "last_verified": "2026-11-17"
+    }
+   },
    "derived": {
     "eligible_from": "de_residence_since + 5y",
     "apply": "max(eligible_from, today)",
@@ -1037,11 +3646,44 @@
    ],
    "legal_notes": [
     "§ 10 StAG",
-    "3-year fast track abolished by the Bundestag on 8 Oct 2025 (effective date to verify)",
+    {
+    "text": "3-year fast track (former § 10 para. 3 StAG) repealed by the Act of 27 Oct 2025, BGBl. 2025 I No. 256 (published 29 Oct 2025, in force 30 Oct 2025).",
+    "sources": [
+     "de-stag10",
+     "de-bgbl-256"
+    ]
+   },
     "Dual citizenship allowed since 27 Jun 2024",
-    "Fee 255 € per adult (to verify)"
+    {
+    "text": "Fee: €255 per adult; €51 per minor child naturalised together with a parent if the child has no income of its own (§ 38 para. 2 StAG).",
+    "sources": [
+     "de-stag38"
+    ]
+   },
+    {
+    "text": "A child of foreign parents born in Germany becomes German if a parent has lawfully had habitual residence in Germany for five years and holds an unlimited right of residence (§ 4 para. 3 StAG)",
+    "sources": [
+     "de-stag4"
+    ]
+   }
    ],
    "tips": [
+    {
+     "id": "nat-tip-military",
+     "when": {},
+     "tag": "Military service",
+     "text": "Since 1 January 2026 German men born in 2008 or later receive a military-service questionnaire at 18 and must answer it; women and others may answer voluntarily (§§ 15a WPflG, 58i SG). Medical screening (Musterung) is again compulsory for men born in 2008 or later; it is being rolled out in stages, with volunteers examined first and full coverage planned from July 2027. This applies to everyone with German citizenship, including dual citizens, from the day they become German; the duty is suspended while living permanently abroad (§ 1 para. 2 WPflG). Service itself remains voluntary unless the Bundestag enacts a needs-based conscription (§ 2a WPflG).",
+     "sources": [
+      "de-wpflg1",
+      "de-wpflg2",
+      "de-wpflg15a",
+      "de-wpflg2a",
+      "de-sg58i",
+      "de-bmvg-faq",
+      "de-bmvg-2027"
+     ],
+     "status": "verified"
+    },
     {
      "id": "nat-tip-identity",
      "when": {
@@ -1050,7 +3692,7 @@
       ]
      },
      "tag": "Identity",
-     "text": "A passport is the expected proof of identity. If renewal is impossible or unreasonable for you, identity can be proven step by step: other official photo ID, then other official documents such as a birth certificate, then other evidence such as witnesses. A sworn affidavit does not count.",
+     "text": "A passport is the expected proof of identity. If you have asylum, refugee status or another protection status, get legal advice before you contact the authorities of your home country. If renewal is impossible or unreasonable for you, identity can be proven step by step: other official photo ID, then other official documents such as a birth certificate, then other evidence such as witnesses. A sworn affidavit does not count.",
      "sources": [
       "bverwg-1c27-24"
      ],
@@ -1090,7 +3732,7 @@
       }
      },
      "severity": "warning",
-     "text": "Your passport expires in {passport_until}, before you can apply. A passport valid on the application date is normally required."
+     "text": "Your passport expires in {passport_until}, before you can apply. A passport valid on the application date is normally required. If you have asylum, refugee status or another protection status, get legal advice before you contact the authorities of your home country."
     },
     {
      "id": "nat-passport-before-decision",
@@ -1103,7 +3745,7 @@
       }
      },
      "severity": "warning",
-     "text": "Your passport expires in {passport_until}, before the expected decision ({decision}). A renewal would fall within the procedure."
+     "text": "Your passport expires in {passport_until}, before the expected decision ({decision}). A renewal would fall within the procedure. If you have asylum, refugee status or another protection status, get legal advice before you contact the authorities of your home country."
     }
    ],
    "colour": {

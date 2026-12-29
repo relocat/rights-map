@@ -39,7 +39,7 @@ test('payload keys are exactly the allowed set', () => {
 });
 
 test('the payload builder ignores unknown properties such as an answer', () => {
-  const payload = client.buildExperiencePayload({ ...FIELDS, nationality: 'UA', facts: { nat: 'UA' } }, PROOF);
+  const payload = client.buildExperiencePayload({ ...FIELDS, nationality: 'UA', facts: { citizenships: ['UA'] } }, PROOF);
   assert.deepEqual(Object.keys(payload).sort(), [...ALLOWED_WIRE_KEYS].sort());
   assert.ok(!JSON.stringify(payload).includes('UA'));
 });

@@ -1351,7 +1351,6 @@
         },
         "total": {
           "lo": 21,
-          "hi": 23,
           "partial": true,
           "text": "More than 21 months",
           "src": "official",
@@ -2241,6 +2240,7 @@
         "proc": {
           "src": "official",
           "lo": 12,
+          "partial": true,
           "text": "Over 1 year",
           "date": "2026-10-22",
           "evidence": [
@@ -2251,6 +2251,7 @@
         "total": {
           "src": "official",
           "lo": 12,
+          "partial": true,
           "text": "Over 1 year",
           "date": "2026-10-22",
           "evidence": [
@@ -5237,7 +5238,6 @@
         },
         "total": {
           "lo": 36,
-          "hi": 36,
           "text": "At least 3 years",
           "src": "official",
           "date": "2026-10-22",
@@ -5904,8 +5904,8 @@
           "src": "none"
         },
         "proc": {
-          "lo": 18,
           "hi": 18,
+          "upper_only": true,
           "text": "Up to 18 months",
           "src": "official",
           "date": "2026-10-22",
@@ -5915,8 +5915,8 @@
           ]
         },
         "total": {
-          "lo": 18,
           "hi": 18,
+          "upper_only": true,
           "text": "Up to 18 months",
           "src": "official",
           "date": "2026-10-22",
@@ -6300,8 +6300,8 @@
           "src": "none"
         },
         "proc": {
-          "lo": 18,
           "hi": 18,
+          "upper_only": true,
           "text": "Up to 18 months",
           "src": "press",
           "date": "2025-04-22",
@@ -6311,8 +6311,8 @@
           ]
         },
         "total": {
-          "lo": 18,
           "hi": 18,
+          "upper_only": true,
           "text": "Up to 18 months",
           "src": "press",
           "date": "2025-04-22",
@@ -6676,6 +6676,7 @@
         },
         "proc": {
           "lo": 14,
+          "partial": true,
           "text": "More than 14 months on average",
           "src": "official",
           "date": "2026-10",
@@ -6737,6 +6738,7 @@
         },
         "proc": {
           "lo": 12,
+          "partial": true,
           "text": "At least 12–18 months",
           "src": "official",
           "date": "2026-10-22",
@@ -6925,6 +6927,7 @@
         },
         "proc": {
           "lo": 12,
+          "partial": true,
           "text": "At least 12–18 months",
           "src": "official",
           "date": "2026-10-22",
@@ -7004,8 +7007,8 @@
       },
       "times": {
         "wait": {
-          "lo": 0,
           "hi": 3,
+          "upper_only": true,
           "text": "Up to 3 months to the in-person application appointment",
           "src": "official",
           "date": "2026-10-22",
@@ -9858,7 +9861,6 @@
           "note": "For appointment requests already filed. Page shows no update date; retrieved 2026-10-22."
         },
         "proc": {
-          "lo": 12,
           "text": "Up to 12 months",
           "src": "official",
           "date": "2026-10-22",
@@ -9866,6 +9868,7 @@
             "deep-unna-web"
           ],
           "hi": 12,
+          "upper_only": true,
           "note": "For applications already filed. Page shows no update date; retrieved 2026-10-22."
         },
         "total": {
@@ -10560,7 +10563,6 @@
           "src": "none"
         },
         "total": {
-          "lo": 20,
           "text": "Up to 20 months",
           "src": "press",
           "date": "2025-06",
@@ -10568,6 +10570,7 @@
             "deep-koeln-dpa"
           ],
           "hi": 20,
+          "upper_only": true,
           "note": "Upper bound the city gave to dpa."
         }
       },
@@ -12333,19 +12336,19 @@
           "src": "none"
         },
         "proc": {
-          "lo": 36,
           "hi": 36,
+          "upper_only": true,
           "text": "Up to 36 months",
           "src": "official",
           "date": "2026-10",
           "evidence": [
             "hl-web"
           ],
-          "note": "Page is undated; read on 2026-10-22. The city states a ceiling, so lo equals hi."
+          "note": "Page is undated; read on 2026-10-22. The city states a ceiling."
         },
         "total": {
-          "lo": 36,
           "hi": 36,
+          "upper_only": true,
           "text": "Up to 36 months",
           "src": "official",
           "date": "2026-10",
@@ -12814,6 +12817,7 @@
         },
         "proc": {
           "lo": 12,
+          "partial": true,
           "text": "At least 12 months",
           "src": "official",
           "date": "2026-10",
@@ -12960,7 +12964,6 @@
         },
         "total": {
           "lo": 18,
-          "hi": 21,
           "partial": true,
           "text": "More than 18 months",
           "src": "official",

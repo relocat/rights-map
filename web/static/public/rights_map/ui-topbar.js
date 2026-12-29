@@ -12,12 +12,17 @@ const STRINGS = Object.freeze({
   notRemembered: "Your answers won't be remembered after you close this page.",
   privacyTitle: 'Your answers stay on this device',
   privacyParagraphs: Object.freeze([
-    'The map is worked out right here in your browser. Your answers are never sent to Relocat or to anyone else — no account, no tracking, nothing stored on our servers.',
+    'The map is worked out right here in your browser. Your answers are never sent to Relocat or to anyone else — no account, no tracking, none of your answers stored on our servers.',
     'They are saved only in this browser on this device, so they are still here next time. You can delete them at any time with “Forget my answers”, or keep a copy with “Export my answers”.',
     'Anyone who uses this browser on this device can see them. On a shared or borrowed device, use a private window.',
   ]),
+  // Shown only while the counter switch is on. This is a privacy notice to visitors: tests pin it
+  // word for word, so that it cannot drift from what the counter does.
+  // {days} is the host page's request-log retention, substituted at render time.
+  topicCounterParagraph: "The one exception: opening a topic is counted without any answer. Relocat adds one to a total for that topic and day, and keeps those totals for 400 days. Your answers never go with it, and a total does not show who opened the topic. Like any web request, it reaches us from your internet address. We use the address for up to two hours to stop abuse and never store it with the count. Our web server's request log also records the request, as it does for every page of relocat.org, and deletes it after {days} days.",
   privacyLink: 'How we store them',
 });
+const DAYS_PLACEHOLDER = '{days}';
 const ESCAPE_KEY = 'Escape';
 const COOKIES_PATH = '/cookies/';
 const PRIVACY_PANEL_ID = 'rm-privacy-panel';
@@ -40,14 +45,33 @@ function infoIcon(s) {
   ]);
 }
 
-/** The explanation card; static text only, no data from the visitor's answers. */
-function buildPrivacyPanel(h, isOpen) {
+/** True for a positive whole number of days; anything else cannot be shown as a retention period. */
+function isValidRetentionDays(days) {
+  return Number.isSafeInteger(days) && days > 0;
+}
+
+/** The counter paragraph with the request-log retention filled in. */
+function counterParagraph(requestLogRetentionDays) {
+  return STRINGS.topicCounterParagraph.replace(DAYS_PLACEHOLDER, String(requestLogRetentionDays));
+}
+
+/**
+ * The explanation card; static text only, no data from the visitor's answers. The counter paragraph
+ * appears only while the counter is on AND the retention period is known, so the counter never runs
+ * without its true notice.
+ */
+function buildPrivacyPanel(h, isOpen, topicCounter) {
+  const [intro, ...rest] = STRINGS.privacyParagraphs;
+  const isCounterShown = topicCounter.isEnabled === true && isValidRetentionDays(topicCounter.requestLogRetentionDays);
+  const paragraphs = isCounterShown
+    ? [intro, counterParagraph(topicCounter.requestLogRetentionDays), ...rest]
+    : [intro, ...rest];
   return h('div', {
     cls: 'rm-privacy-panel',
     attrs: { id: PRIVACY_PANEL_ID, role: 'group', 'aria-labelledby': PRIVACY_TITLE_ID, hidden: !isOpen },
   }, [
     h('h2', { cls: 'rm-privacy-title', text: STRINGS.privacyTitle, attrs: { id: PRIVACY_TITLE_ID } }),
-    ...STRINGS.privacyParagraphs.map((paragraph) => h('p', { text: paragraph })),
+    ...paragraphs.map((paragraph) => h('p', { text: paragraph })),
     h('a', { cls: 'rm-privacy-link', text: STRINGS.privacyLink, attrs: { href: COOKIES_PATH } }),
   ]);
 }
@@ -56,7 +80,8 @@ function buildPrivacyPanel(h, isOpen) {
  * Creates the top bar view.
  * @param {HTMLElement} rootElement the <header> element to fill
  * @param {object} callbacks unused; kept for the shared create…() signature
- * @param {{common: object}} deps injected helpers
+ * @param {{common: object, topicStatsEnabled: boolean, requestLogRetentionDays: ?number}} deps injected helpers;
+ *   the counter paragraph needs both the switch and a positive whole `requestLogRetentionDays`
  * @returns {{render: function(object): void}}
  */
 export function createTopbar(rootElement, callbacks, deps) {
@@ -98,11 +123,15 @@ export function createTopbar(rootElement, callbacks, deps) {
           attrs: { type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': PRIVACY_PANEL_ID, ...focusKey(PRIVACY_FOCUS_KEY) },
           on: { click: () => { isOpen = !isOpen; apply(); } },
         }, [infoIcon(s), h('span', { text: STRINGS.privacyPill })]);
-        const panel = buildPrivacyPanel(h, isOpen);
+        const panel = buildPrivacyPanel(h, isOpen, {
+          isEnabled: deps.topicStatsEnabled, requestLogRetentionDays: deps.requestLogRetentionDays,
+        });
         const wrapper = h('div', { cls: 'rm-privacy' }, [pill, panel]);
         current = { pill, panel, wrapper };
         return [
           h('h1', { cls: 'rm-title', text: STRINGS.title }),
+          // The server-rendered "Imprint · Privacy" links (always visible, legal requirement): moved here, never rebuilt.
+          deps.legalStrip ?? null,
           h('div', { cls: 'rm-topbar-notes' }, [
             wrapper,
             state.isPersistent ? null : h('span', {

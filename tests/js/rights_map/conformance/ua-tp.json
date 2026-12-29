@@ -4,7 +4,7 @@
     {
       "name": "UA, obligation yes, exit no, holds no",
       "today": "2026-10",
-      "facts": { "nat": "UA", "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no" },
+      "facts": { "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no" },
       "expect": {
         "statusCounts": { "ok": 1, "restricted": 26, "origin": 1, "unknown": 11 },
         "statuses": { "HU": "ok", "DK": "restricted", "DE": "restricted", "UA": "origin", "NO": "unknown" },
@@ -15,7 +15,7 @@
     {
       "name": "exit yes",
       "today": "2026-10",
-      "facts": { "nat": "UA", "ua_military_obligation": "yes", "ua_exit_proof": "yes", "ua_holds_tp": "no" },
+      "facts": { "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_exit_proof": "yes", "ua_holds_tp": "no" },
       "expect": {
         "statusCounts": { "ok": 26, "unknown": 12, "origin": 1 },
         "statuses": { "DK": "unknown", "FR": "ok" },
@@ -24,12 +24,12 @@
       }
     },
     {
-      "name": "holds yes",
-      "today": "2026-10",
-      "facts": { "nat": "UA", "ua_military_obligation": "yes", "ua_holds_tp": "yes" },
+      "name": "holds yes, obligation, no proof: green only where it is right in every EU country",
+      "today": "2026-12",
+      "facts": { "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_holds_tp": "yes" },
       "expect": {
-        "statusCounts": { "ok": 26, "unknown": 12, "origin": 1 },
-        "ruleIds": { "DE": "ua-holds", "DK": "ua-dk-other" },
+        "statusCounts": { "ok": 1, "origin": 1, "unknown": 37 },
+        "ruleIds": { "DE": "ua-holds", "HU": "ua-hu-discretion", "DK": "ua-dk-other", "CH": "ua-non-eu" },
         "tipsInclude": ["ua-tip-move"],
         "missing": []
       }
@@ -37,38 +37,74 @@
     {
       "name": "Optional exit proof unanswered → DK unknown, not restricted (undefined never matches)",
       "today": "2026-10",
-      "facts": { "nat": "UA", "ua_military_obligation": "yes", "ua_holds_tp": "no" },
+      "facts": { "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_holds_tp": "no" },
       "expect": {
-        "statusCounts": { "ok": 1, "restricted": 25, "origin": 1, "unknown": 12 },
-        "statuses": { "DK": "unknown", "DE": "restricted", "HU": "ok" },
+        "statusCounts": { "ok": 1, "restricted": 26, "origin": 1, "unknown": 11 },
+        "statuses": { "DK": "restricted", "DE": "restricted", "HU": "ok" },
         "levers": { "ua_exit_proof": { "yes": 25 } },
         "missing": []
       }
     },
     {
       "name": "other nationality",
-      "today": "2026-10",
-      "facts": { "nat": "OTHER", "ua_military_obligation": "no", "ua_holds_tp": "no" },
-      "expect": {
-        "statusCounts": { "na": 39 },
-        "missing": []
-      }
+      "today": "2026-12",
+      "facts": {"citizenships": ["KZ"], "ua_military_obligation": "yes", "ua_holds_tp": "yes"},
+      "expect": {"statusCounts": {"unknown": 39}, "levers": {}, "missing": [], "ruleIds": {"DE": "ua-other-eu", "HU": "ua-other-eu", "DK": "ua-other-dk", "CH": "ua-other-non-eu", "UA": "ua-other-non-eu"}}
+    },
+    {
+      "name": "EU citizen without Ukrainian citizenship",
+      "today": "2026-12",
+      "facts": {"citizenships": ["PL"], "ua_military_obligation": "yes", "ua_holds_tp": "yes"},
+      "expect": {"statusCounts": {"na": 25, "origin": 1, "unknown": 13}, "levers": {}, "missing": [], "ruleIds": {"PL": "ua-origin-pl", "DE": "ua-other-eu-citizen", "DK": "ua-dk-eu-citizen", "CH": "ua-other-non-eu"}}
     },
     {
       "name": "Unanswered required fact → no colours",
       "today": "2026-10",
-      "facts": { "nat": "UA" },
+      "facts": { "citizenships": ["UA"] },
       "expect": {
         "statusCounts": {},
         "levers": {},
-        "missing": ["ua_military_obligation", "ua_holds_tp"]
+        "missing": ["ua_military_obligation"]
       }
+    },
+    {
+      "name": "Belarusian citizenship alone: never available, ask the authority",
+      "today": "2026-12",
+      "facts": {"citizenships": ["BY"], "ua_military_obligation": "yes", "ua_holds_tp": "yes"},
+      "expect": {"statusCounts": {"unknown": 39}, "levers": {}, "missing": [], "ruleIds": {"DE": "ua-other-eu", "HU": "ua-other-eu", "DK": "ua-other-dk", "CH": "ua-other-non-eu", "UA": "ua-other-non-eu"}, "tipsExclude": ["ua-tip-move", "ua-tip-asylum"]}
+    },
+    {
+      "name": "Second citizenship alongside Ukrainian: the same result as Ukrainian alone",
+      "today": "2026-10",
+      "facts": { "citizenships": ["KZ", "UA"], "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no" },
+      "expect": {
+        "statusCounts": { "ok": 1, "restricted": 26, "origin": 1, "unknown": 11 },
+        "statuses": { "HU": "ok", "DK": "restricted", "DE": "restricted", "UA": "origin", "NO": "unknown" },
+        "levers": { "ua_exit_proof": { "yes": 25 } },
+        "missing": []
+      }
+    },
+    {
+      "name": "Ukrainian and EU citizenship: own country is the nationality, the EU citizen answers elsewhere",
+      "today": "2026-12",
+      "facts": { "citizenships": ["UA", "PL"], "ua_military_obligation": "yes", "ua_holds_tp": "yes" },
+      "expect": {
+        "statusCounts": { "na": 25, "origin": 2, "unknown": 12 },
+        "ruleIds": { "DE": "ua-other-eu-citizen", "HU": "ua-other-eu-citizen", "PL": "ua-origin-pl", "DK": "ua-dk-eu-citizen", "CH": "ua-non-eu", "UA": "ua-origin-ua" },
+        "missing": []
+      }
+    },
+    {
+      "name": "Belarusian and EU citizenship: the EU citizen answers",
+      "today": "2026-12",
+      "facts": {"citizenships": ["BY", "DE"], "ua_military_obligation": "yes", "ua_holds_tp": "yes"},
+      "expect": {"statusCounts": {"na": 25, "origin": 1, "unknown": 13}, "levers": {}, "missing": [], "ruleIds": {"DE": "ua-origin-de", "FR": "ua-other-eu-citizen", "DK": "ua-dk-eu-citizen", "CH": "ua-other-non-eu"}}
     },
     {
       "name": "Passport expires before TP ends",
       "today": "2026-10",
       "facts": {
-        "nat": "UA", "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no",
+        "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no",
         "passport": "valid", "passport_until": "2028-02"
       },
       "expect": { "checks": ["ua-passport-before-tp-end"] }
@@ -77,7 +113,7 @@
       "name": "Expired passport hides valid-until",
       "today": "2026-10",
       "facts": {
-        "nat": "UA", "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no",
+        "citizenships": ["UA"], "ua_military_obligation": "yes", "ua_exit_proof": "no", "ua_holds_tp": "no",
         "passport": "expired", "passport_until": "2027-01"
       },
       "expect": { "checks": ["ua-passport-expired"], "tipsInclude": ["ua-tip-passport-expired"] }

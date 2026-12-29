@@ -40,6 +40,12 @@ const LEVER_ROLE = 'lever';
 // Duplicated on purpose (see COVERED_GROUP): equals TYPE_ENUM in factset-store.js.
 /** Fact type of a value chosen from a fixed option list. */
 export const ENUM_FACT_TYPE = 'enum';
+/** Option code of a bool fact that means "no" (the off side of its switch). */
+const BOOL_OFF_CODE = 'no';
+/** Fact type name of a yes/no fact; duplicated like ENUM_FACT_TYPE (equals TYPE_BOOL in factset-store.js). */
+const BOOL_FACT_TYPE = 'bool';
+/** Option count of a fact shown as a switch. */
+const SWITCH_OPTION_COUNT = 2;
 const MONTHS_PER_YEAR = 12;
 const MONTH_PATTERN = /^(\d{4})-(\d{2})$/;
 const YEAR_PATTERN = /^(\d{4})$/;
@@ -49,6 +55,11 @@ const YEAR_UNIT = 'y';
 const MILESTONE_PREFIX = 'milestone:';
 /** Rank given to a value that is not an option of an ordered enum; never orderable. */
 const UNORDERABLE_RANK = -1;
+/** Condition operators on a list fact: the stored list holds one code, or any of several codes. */
+const LIST_OPERATORS = Object.freeze({
+  includes: (list, operand) => list.includes(operand),
+  includes_any: (list, operand) => Array.isArray(operand) && operand.some((code) => list.includes(code)),
+});
 const COMPARATORS = Object.freeze({
   lt: (left, right) => left < right,
   lte: (left, right) => left <= right,
@@ -151,6 +162,37 @@ export function requiredFactIds(rules, topic) {
 }
 
 /**
+ * True for the facts shown as a switch: yes/no facts and two-option enums that name their "on" option.
+ * The one definition the controls and the implicit start values share.
+ * @param {object} fact fact definition from rules.facts
+ * @returns {boolean}
+ */
+export function isSwitchFact(fact) {
+  if (fact.options?.length !== SWITCH_OPTION_COUNT) return false;
+  return fact.type === BOOL_FACT_TYPE || (fact.type === ENUM_FACT_TYPE && fact.switch_on !== undefined);
+}
+
+/**
+ * The value an untouched control stands for: a yes/no fact is "no", a two-option enum naming `switch_on` is its other
+ * option, an ordered enum is its first option. Used for evaluation only; it is never stored, listed or exported.
+ * @param {object} fact fact definition from rules.facts
+ * @returns {string|undefined} undefined when the fact has no start value (list, year, month, other enums)
+ */
+export function implicitValue(fact) {
+  // Facts whose "off" would tell the visitor something untrue (an expired passport, no military obligation)
+  // stay unanswered until touched.
+  if (fact.start_unanswered === true) return undefined;
+  if (fact.type === BOOL_FACT_TYPE) return BOOL_OFF_CODE;
+  if (isSwitchFact(fact)) return fact.options.find(([code]) => code !== fact.switch_on)?.[0];
+  return fact.type === ENUM_FACT_TYPE && fact.ordered === true ? fact.options?.[0]?.[0] : undefined;
+}
+
+/** A fact is unanswered when absent, and a list fact also when empty. */
+function isUnanswered(value) {
+  return value === undefined || (Array.isArray(value) && value.length === 0);
+}
+
+/**
  * Restrict a fact set to what the topic may read (a fact a topic does not declare in `uses` never reaches it), dropping child
  * facts whose parent condition fails (a child answer is meaningless once its parent answer rules it out). Returns a new object.
  * @param {object} rules parsed rules.v1.json
@@ -161,10 +203,16 @@ export function requiredFactIds(rules, topic) {
 export function scopeFactSet(rules, topic, factSet) {
   const allowed = topicFactIds(rules, topic);
   const scoped = {};
-  for (const [factId, value] of Object.entries(factSet)) {
-    if (!allowed.has(factId) || value === undefined) continue;
+  // Answers win over implicit start values; the copy keeps the caller's fact set untouched.
+  const filled = { ...factSet };
+  for (const factId of allowed) {
+    const implicit = implicitValue(factDefinition(rules, factId) ?? {});
+    if (isUnanswered(filled[factId]) && implicit !== undefined) filled[factId] = implicit;
+  }
+  for (const [factId, value] of Object.entries(filled)) {
+    if (!allowed.has(factId) || isUnanswered(value)) continue;
     const parent = factDefinition(rules, factId)?.parent;
-    if (parent && factSet[parent.fact] !== parent.equals) continue;
+    if (parent && filled[parent.fact] !== parent.equals) continue;
     scoped[factId] = value;
   }
   return scoped;
@@ -174,17 +222,24 @@ export function scopeFactSet(rules, topic, factSet) {
  * The topic's default answers that the visitor has not answered yet, so step 2 opens coloured.
  * Defaults are scoped like answers (in-scope facts only, child facts only while their parent
  * condition holds, judged on answers plus defaults) and never replace an answer already given.
+ * A fact the visitor sets on the topic list (`askedElsewhere`, today the citizenships) is never defaulted, whatever the
+ * rules file or an operator override (served from the database) says: it is the visitor's own standing answer, asked
+ * once before any topic, and a topic must not set it behind their back. The caller names those facts, so the engine
+ * needs no knowledge of the UI; the one definition lives in ui-citizenship.js.
  * @param {object} rules parsed rules.v1.json
  * @param {string} topicId
  * @param {Record<string, string>} factSet the visitor's current answers; never mutated
+ * @param {string[]} [askedElsewhere] ids of facts the visitor sets on the topic list; never defaulted
  * @returns {Record<string, string>} fact id to default value, only for unanswered facts
  */
-export function defaultFactsFor(rules, topicId, factSet) {
+export function defaultFactsFor(rules, topicId, factSet, askedElsewhere = []) {
   const topic = findTopic(rules, topicId);
-  const scopedDefaults = scopeFactSet(rules, topic, { ...(topic.defaults ?? {}), ...factSet });
+  // Dropped BEFORE scoping, so no child fact's parent condition is ever judged on a value that is never written.
+  const defaults = Object.fromEntries(Object.entries(topic.defaults ?? {}).filter(([factId]) => !askedElsewhere.includes(factId)));
+  const scopedDefaults = scopeFactSet(rules, topic, { ...defaults, ...factSet });
   const unanswered = {};
   for (const [factId, value] of Object.entries(scopedDefaults)) {
-    if (factSet[factId] === undefined && Object.hasOwn(topic.defaults ?? {}, factId)) unanswered[factId] = value;
+    if (factSet[factId] === undefined && Object.hasOwn(defaults, factId)) unanswered[factId] = value;
   }
   return unanswered;
 }
@@ -239,6 +294,9 @@ function operandValue(rules, factId, operand, context) {
 
 /** Undefined or unorderable operands never match, so unknown input cannot colour a country. */
 function comparisonMatches(rules, factId, [operator, operand], value, context) {
+  if (Object.hasOwn(LIST_OPERATORS, operator)) return Array.isArray(value) && LIST_OPERATORS[operator](value, operand);
+  // A list never orders: its string form could otherwise read as a month and colour a country.
+  if (Array.isArray(value)) return false;
   const compare = Object.hasOwn(COMPARATORS, operator) ? COMPARATORS[operator] : undefined;
   const left = orderedValue(rules, factId, value);
   const right = operandValue(rules, factId, operand, context);
@@ -349,13 +407,14 @@ export function authorityIndex(authorities) {
 /**
  * Months from application to decision, as the UPPER bound of the range: the only
  * consumer is the passport warning, and underestimating the wait would hide that risk.
- * An open-ended value (no `hi`) uses `lo`.
+ * An open-ended value (no `hi`) uses `lo`; an upper-only value ("up to hi months") has no `lo` and uses `hi`.
  * @param {object|undefined} authority
- * @returns {number|undefined} undefined when the total is unknown (src 'none' or no `lo`)
+ * @returns {number|undefined} undefined when the total is unknown (src 'none' or no usable number)
  */
 export function totalMonths(authority) {
   const total = authority?.times?.total;
-  if (!total || total.src === NO_DATA_SOURCE || typeof total.lo !== 'number') return undefined;
+  if (!total || total.src === NO_DATA_SOURCE) return undefined;
+  if (total.upper_only === true ? typeof total.hi !== 'number' : typeof total.lo !== 'number') return undefined;
   // Privacy: an under-reported community figure must not feed the estimate (fail closed on a missing n).
   if (total.src === COMMUNITY_SOURCE && !(total.n >= COMMUNITY_MIN_REPORTS)) return undefined;
   return total.hi ?? total.lo;
@@ -424,7 +483,8 @@ function computeEstimate(milestones, authority, context) {
   const isKnown = milestones.apply !== undefined && months !== undefined;
   const applyIndex = monthIndex(milestones.apply ?? '');
   const window = isKnown ? {
-    from: formatMonthIndex(applyIndex + total.lo),
+    // An upper-only total has no lower bound: the earliest decision is the application month itself.
+    from: formatMonthIndex(applyIndex + (total.lo ?? 0)),
     to: formatMonthIndex(applyIndex + months),
     isOpenEnded: total.hi === undefined,
   } : null;

@@ -27,7 +27,8 @@ const rules = JSON.parse(readFileSync(join(MODULE_DIR, 'data', 'rules.v1.json'),
 
 const TODAY = '2026-10';
 const TP_TOPIC = 'ua-tp';
-const TP_FACTS = { nat: 'UA', ua_military_obligation: 'yes', ua_holds_tp: 'no', ua_exit_proof: 'no' };
+const NATURALISATION_TOPIC = 'de-naturalisation';
+const TP_FACTS = { citizenships: ['UA'], ua_military_obligation: 'yes', ua_holds_tp: 'no', ua_exit_proof: 'no' };
 const deps = { common, engine, geo };
 
 test('formatMonthYear formats YYYY-MM and leaves anything else untouched', () => {
@@ -91,7 +92,7 @@ test('countStatuses and legendItems keep ok visible and follow the legend order'
 
 test('isColoured needs a result with no missing answers', () => {
   assert.equal(finder.isColoured({ result: null }), false);
-  assert.equal(finder.isColoured({ result: { missing: ['nat'] } }), false);
+  assert.equal(finder.isColoured({ result: { missing: ['citizenships'] } }), false);
   assert.equal(finder.isColoured({ result: { missing: [] } }), true);
 });
 
@@ -153,16 +154,9 @@ test('boxesIntersect is true for overlap and touching edges, false for a gap', (
 
 test('editableProfileFacts lists profile facts of supported topics only', () => {
   const ids = profile.editableProfileFacts(deps, rules).map(({ fact }) => fact.id);
-  assert.deepEqual(ids.sort(), ['apostille', 'de_residence_since', 'degree', 'german', 'nat', 'passport']);
-  const nat = profile.editableProfileFacts(deps, rules).find(({ fact }) => fact.id === 'nat');
-  assert.deepEqual(nat.topics.map((topic) => topic.id), [TP_TOPIC]);
-});
-
-test('chipText shows answered facts with the passport month, and null when unanswered', () => {
-  const passport = rules.facts.find((fact) => fact.id === 'passport');
-  const state = { facts: { passport: 'valid', passport_until: '2027-06' } };
-  assert.equal(profile.chipText(deps, passport, state), 'Passport: Valid until Jun 2027');
-  assert.equal(profile.chipText(deps, passport, { facts: {} }), null);
+  assert.deepEqual(ids.sort(), ['apostille', 'citizenships', 'de_residence_since', 'degree', 'german', 'passport']);
+  const citizenships = profile.editableProfileFacts(deps, rules).find(({ fact }) => fact.id === 'citizenships');
+  assert.deepEqual(citizenships.topics.map((topic) => topic.id), [TP_TOPIC, NATURALISATION_TOPIC]);
 });
 
 test('formatMonth pads the month', () => {
@@ -220,4 +214,12 @@ test('formatMonthForInput shows a stored month as MM/YYYY and round-trips', () =
   for (const stored of ['2027-01', '2027-12', '2030-06']) {
     assert.equal(factControls.parseMonthInput(factControls.formatMonthForInput(stored)), stored);
   }
+});
+
+test('createDetail names its root as a region labelled by the country title', () => {
+  const attributes = {};
+  const root = { setAttribute: (name, value) => { attributes[name] = value; } };
+  detail.createDetail(root, { onClose() {} }, deps);
+  assert.equal(attributes.role, 'region');
+  assert.equal(attributes['aria-labelledby'], 'rm-detail-title');
 });

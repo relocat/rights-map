@@ -28,6 +28,7 @@ test('enum and bool fact type names agree across store, controls and engine', ()
   assert.equal(factControls.TYPE_ENUM, store.TYPE_ENUM);
   assert.equal(factControls.TYPE_BOOL, store.TYPE_BOOL);
   assert.equal(factControls.TYPE_YEAR, store.TYPE_YEAR);
+  assert.equal(factControls.TYPE_LIST, store.TYPE_LIST);
   assert.equal(engine.ENUM_FACT_TYPE, store.TYPE_ENUM);
 });
 
