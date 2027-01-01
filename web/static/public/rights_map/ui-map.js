@@ -86,7 +86,7 @@ function createContext(rootElement, callbacks, deps) {
     message: h('div', { cls: 'rm-map-message' }),
     countries: new Map(), capitals: new Map(),
     view: null, initialView: null, homeView: null, districtHost: null, districtLayer: null, builtDistricts: null,
-    revealedAgs: null, hasUserView: false, wasDetailOpen: false, sizedForDetailOpen: false, viewSize: null,
+    revealedAgs: null, hasUserView: false, cardState: CARD_STATE.hidden, sizedForCardState: CARD_STATE.hidden, viewSize: null,
     limits: null, detailLayers: null, labels: null, gestures: null, detailTimer: null, isBuilt: false,
   };
 }
@@ -249,8 +249,8 @@ function relayoutKeepingView(ctx) {
 
 /** A resize caused by a card opening or closing keeps the view; any other resize refits an untouched view. */
 function onMapResize(ctx) {
-  const isCardToggle = ctx.wasDetailOpen !== ctx.sizedForDetailOpen;
-  ctx.sizedForDetailOpen = ctx.wasDetailOpen;
+  const isCardToggle = ctx.cardState !== ctx.sizedForCardState;
+  ctx.sizedForCardState = ctx.cardState;
   if (isCardToggle) relayoutKeepingView(ctx);
   else layout(ctx);
 }
@@ -417,25 +417,39 @@ function paintMessage(ctx, state) {
   const status = isDistrictView ? state.districts.status : state.geoStatus;
   const isFailed = status === GEO_STATUS.ERROR;
   ctx.message.hidden = status === GEO_STATUS.READY;
-  ctx.message.replaceChildren(
+  // replaceChildren turns a null argument into the text "null", so the absent retry button is filtered out.
+  ctx.message.replaceChildren(...[
     h('p', { text: isFailed ? STRINGS.loadFailed : STRINGS.loading }),
     isFailed ? h('button', {
       cls: 'rm-button rm-button-outline', text: STRINGS.retry, attrs: { type: 'button' },
       on: { click: isDistrictView ? ctx.callbacks.onRetryDistricts : ctx.callbacks.onRetryGeo },
     }) : null,
-  );
+  ].filter(Boolean));
+}
+
+/** What the right-hand result card shows: nothing, the answers' result (a topic is chosen), or an open place. */
+const CARD_STATE = Object.freeze({ hidden: 'hidden', topic: 'topic', place: 'place' });
+
+/** The result card's state; the card also appears for a chosen topic with no place open. */
+function resultCardState(ctx, state) {
+  if (state.selectedIso2 !== null || state.selectedAgs !== null) return CARD_STATE.place;
+  const isTopicChosen = state.topicId !== null && state.step !== ctx.deps.common.STEP_TOPIC;
+  return isTopicChosen ? CARD_STATE.topic : CARD_STATE.hidden;
 }
 
 /**
- * The detail card renders after the map, so on the next frame the pan limits and card clearance are
+ * The result card renders after the map, so on the next frame the pan limits and card clearance are
  * recomputed once its size is known. The view itself stays put: opening or closing a card must never
  * move the map the visitor is comparing districts on.
  */
 function refitWhenDetailToggles(ctx, state) {
-  const isDetailOpen = state.selectedIso2 !== null || state.selectedAgs !== null;
-  if (isDetailOpen === ctx.wasDetailOpen) return;
-  ctx.wasDetailOpen = isDetailOpen;
-  requestAnimationFrame(() => relayoutKeepingView(ctx));
+  const nextState = resultCardState(ctx, state);
+  if (nextState === ctx.cardState) return;
+  const isPlaceToggle = nextState === CARD_STATE.place || ctx.cardState === CARD_STATE.place;
+  ctx.cardState = nextState;
+  // A place opening or closing never moves the map; the card appearing with a topic (or going away on
+  // Back) is not a visitor-visible card toggle, so an untouched view follows the new fit.
+  requestAnimationFrame(() => (isPlaceToggle ? relayoutKeepingView(ctx) : layout(ctx)));
 }
 
 /**

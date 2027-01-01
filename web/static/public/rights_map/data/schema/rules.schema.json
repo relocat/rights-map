@@ -14,7 +14,7 @@
     "groups": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}, "description": "Named lists of country codes that rules refer to, for example COVERED."},
     "sources": {"type": "object", "additionalProperties": {"$ref": "#/$defs/source"}, "description": "The sources that rules, tips and requirements cite, keyed by id."},
     "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}, "description": "The questions the map asks. Rules condition on the answers."},
-    "migrations": {"type": "array"},
+    "migrations": {"type": "array", "items": {"$ref": "#/$defs/migration"}, "description": "Ordered steps that bring stored answers from one fact_schema to the next."},
     "topics": {"type": "array", "items": {"$ref": "#/$defs/topic"}, "description": "The topics a reader can pick; each has its own rules or authorities."}
   },
   "$defs": {
@@ -31,13 +31,30 @@
       }
     },
     "role": {"enum": ["about", "documents", "lever"]},
+    "migration": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"type": "integer", "minimum": 1},
+        "to": {"type": "integer", "minimum": 2},
+        "rename": {"type": "object", "description": "Old fact id to new fact id."},
+        "from_fact": {"$ref": "#/$defs/factId", "description": "Fact whose stored single answer becomes the answer of to_fact."},
+        "to_fact": {"$ref": "#/$defs/factId"},
+        "map": {"type": "object", "description": "Without from_fact: fact id to a value map. With from_fact: old answer to the list of codes it becomes, or null to drop the answer."}
+      },
+      "if": {"required": ["from_fact"]},
+      "then": {
+        "required": ["to_fact", "map"],
+        "properties": {"map": {"additionalProperties": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "string"}}]}}}
+      }
+    },
     "fact": {
       "type": "object",
       "required": ["id", "scope", "type", "label"],
       "properties": {
         "id": {"$ref": "#/$defs/factId"},
         "scope": {"enum": ["profile", "topic"], "description": "profile: asked once for all topics; topic: asked per topic."},
-        "type": {"enum": ["enum", "month", "year", "bool"]},
+        "type": {"enum": ["enum", "month", "year", "bool", "list"]},
         "label": {"type": "string"},
         "options": {
           "type": "array",
@@ -49,6 +66,8 @@
           }
         },
         "ordered": {"type": "boolean"},
+        "switch_on": {"type": "string", "description": "Two-option enum facts: the option code a switch shows as on."},
+        "start_unanswered": {"type": "boolean", "description": "Switch or slider fact that stays unanswered until touched instead of counting as off/lowest (used where off would tell the visitor something untrue)."},
         "group": {"$ref": "#/$defs/role"},
         "lever": {"type": "boolean"},
         "companion": {"$ref": "#/$defs/factId"},
@@ -58,10 +77,20 @@
           "properties": {"fact": {"$ref": "#/$defs/factId"}, "equals": {}}
         },
         "sensitivity": {"enum": ["high"]},
-        "required": {"type": "boolean"}
+        "required": {"type": "boolean"},
+        "min_items": {"type": "integer", "minimum": 1, "description": "List facts: fewest codes in a stored answer."},
+        "max_items": {"type": "integer", "minimum": 1, "description": "List facts: most codes in a stored answer."}
       },
-      "if": {"properties": {"type": {"enum": ["enum", "bool"]}}, "required": ["type"]},
-      "then": {"required": ["options"]}
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"enum": ["enum", "bool", "list"]}}, "required": ["type"]},
+          "then": {"required": ["options"]}
+        },
+        {
+          "if": {"properties": {"type": {"const": "list"}}, "required": ["type"]},
+          "then": {"required": ["min_items", "max_items"]}
+        }
+      ]
     },
     "use": {
       "type": "object",
@@ -82,7 +111,8 @@
         "data_badge": {"type": "string"},
         "granularity": {"type": "string"},
         "labels": {"type": "object"},
-        "defaults": {"type": "object", "propertyNames": {"$ref": "#/$defs/factId"}, "additionalProperties": {"type": "string"}},
+        "reason_first": {"type": "array", "items": {"enum": ["ok", "restricted", "blocked", "unknown", "na", "origin"]}, "description": "Statuses whose reason stands directly under the verdict, before warnings and notes."},
+        "defaults": {"type": "object", "propertyNames": {"$ref": "#/$defs/factId"}, "additionalProperties": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}},
         "uses": {"type": "array", "items": {"$ref": "#/$defs/use"}},
         "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
         "tips": {"type": "array", "items": {"$ref": "#/$defs/tip"}},
@@ -100,7 +130,14 @@
           }
         },
         "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}},
-        "legal_notes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "legal_notes": {"type": "array", "items": {"$ref": "#/$defs/legalNote"}},
+        "origin_citizenship": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[A-Z]{2}$"},
+          "additionalProperties": {"$ref": "#/$defs/originCitizenship"},
+          "description": "What naturalising here does to a citizenship the visitor already holds, keyed by ISO 3166-1 alpha-2 code."
+        },
         "colour": {"$ref": "#/$defs/colour"}
       },
       "allOf": [
@@ -113,6 +150,37 @@
           "then": {"required": ["country", "authorities_file", "derived", "requirements", "colour"]}
         }
       ]
+    },
+    "legalNote": {
+      "description": "A plain string, or an object that also cites ids from the top-level sources.",
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "object",
+          "required": ["text", "sources"],
+          "additionalProperties": false,
+          "properties": {
+            "text": {"type": "string", "minLength": 1},
+            "sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          }
+        }
+      ]
+    },
+    "originCitizenship": {
+      "type": "object",
+      "required": ["outcome", "title", "text", "sources", "last_verified"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {"enum": ["kept", "kept_with_notice", "loss_procedure", "lost_automatically", "unclear", "unverified"], "description": "unclear: the law is not settled; unverified: not researched yet."},
+        "title": {"type": "string", "minLength": 1},
+        "badge": {"type": "string", "minLength": 1, "description": "Short label that describes the rule, shown instead of the outcome's generic label; never a verdict on the reader."},
+        "text": {"type": "string", "minLength": 1, "description": "General information shown to readers."},
+        "notify": {"type": "string", "minLength": 1, "description": "The duty to notify the home authorities, where one was verified."},
+        "sources": {"type": "array", "items": {"type": "string"}, "description": "Ids from the top-level sources."},
+        "last_verified": {"type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2}|unclear|unverified)$", "description": "YYYY-MM-DD of the check against the sources; unclear or unverified when no claim was checked."}
+      },
+      "if": {"properties": {"outcome": {"enum": ["kept", "kept_with_notice", "loss_procedure", "lost_automatically"]}}},
+      "then": {"properties": {"sources": {"minItems": 1}, "last_verified": {"$ref": "#/$defs/dateString"}}}
     },
     "requirement": {
       "type": "object",
@@ -187,7 +255,8 @@
         "id": {"type": "string"},
         "when": {"type": "object"},
         "text": {"type": "string"},
-        "sources": {"type": "array", "items": {"type": "string"}}
+        "sources": {"type": "array", "items": {"type": "string"}},
+        "beside_summary": {"type": "boolean", "description": "The tip stands beside the open-country summary and, on a phone, in the answers view, instead of in the tips list."}
       }
     },
     "check": {

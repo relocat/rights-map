@@ -104,6 +104,14 @@ const COMMUNITY_EMPTY_BODY = JSON.stringify({ topic: 'de-naturalisation', author
 // Default: nothing published, so the pages of unrelated checks see the map as the data files draw it.
 const communityState = { mode: COMMUNITY_MODE_EMPTY, hits: 0 };
 
+// Stand-in for the topic-open counter: records every raw request body and answers 204 like the real
+// endpoint. The driver reads the log, and clears it with the reset path.
+const TOPIC_OPEN_PATH = '/map/topic-open/';
+const TOPIC_OPEN_LOG_PATH = '/__test/topic-opens';
+const TOPIC_OPEN_RESET_PATH = '/__test/topic-opens-reset';
+const NO_CONTENT = 204;
+const topicOpenBodies = [];
+
 if (!Number.isInteger(PORT) || PORT <= 0) throw new Error('RM_PORT must be a positive integer');
 if (!SHELL_FILE || !fs.existsSync(SHELL_FILE)) throw new Error('RM_SHELL_FILE must name the rendered page shell');
 
@@ -206,10 +214,30 @@ function serveCommunityStub(response, url) {
   return true;
 }
 
+/** Handles the topic-open stub, its log and its reset; returns true when the request was one of them. */
+function serveTopicOpenStub(request, response, url) {
+  if (url.pathname === TOPIC_OPEN_PATH && request.method === 'POST') {
+    const chunks = [];
+    request.on('data', (chunk) => chunks.push(chunk));
+    request.on('end', () => {
+      topicOpenBodies.push(Buffer.concat(chunks).toString('utf8'));
+      response.writeHead(NO_CONTENT);
+      response.end();
+    });
+  } else if (url.pathname === TOPIC_OPEN_LOG_PATH) {
+    sendJson(response, OK, JSON.stringify({ bodies: topicOpenBodies }));
+  } else if (url.pathname === TOPIC_OPEN_RESET_PATH) {
+    topicOpenBodies.length = 0;
+    sendJson(response, OK, EMPTY_BODY);
+  } else return false;
+  return true;
+}
+
 http.createServer((request, response) => {
   const requestUrl = new URL(request.url, `http://${HOST}`);
   if (serveReportStub(request, response, requestUrl, REPORT_PATHS, reportState)) return;
   if (serveReportStub(request, response, requestUrl, EXPERIENCE_PATHS, experienceState)) return;
+  if (serveTopicOpenStub(request, response, requestUrl)) return;
   if (serveStatusStub(response, new URL(request.url, `http://${HOST}`))) return;
   if (serveCommunityStub(response, new URL(request.url, `http://${HOST}`))) return;
   if (new URL(request.url, `http://${HOST}`).pathname === DEFAULTS_PATH) { serveDefaults(response); return; }

@@ -19,6 +19,14 @@ const MONTH_NAMES = Object.freeze([
 const MONTH_YEAR_SEPARATOR = ' ';
 const URL_PROTOCOL_ALLOWED = 'https:';
 const SORT_LOCALE = 'en';
+const ANSWER_LABEL_SEPARATOR = ', ';
+/** View box of every 24-unit icon; shared so modules that receive `common` need no copy. */
+export const ICON_VIEW_BOX = '0 0 24 24';
+/** Edge length, in pixels, of an icon inside a 44 px map button. */
+export const ICON_SIZE = '20';
+const BACK_ARROW_PATH = 'M19 12H5M11 6l-6 6 6 6';
+// Set by requestFocus, consumed by the first rebuild that holds the element.
+let requestedFocusKey = null;
 
 /** Shared constants: defined once here, handed to every view as deps.common. */
 export const GEO_STATUS = Object.freeze({ LOADING: 'loading', READY: 'ready', ERROR: 'error' });
@@ -120,17 +128,69 @@ export function focusHeadingFromTop(card, heading) {
  */
 export function rebuild(container, build) {
   const active = document.activeElement;
-  const focusKey = container.contains(active) ? active.getAttribute(FOCUS_KEY_ATTRIBUTE) : null;
+  const activeKey = container.contains(active) ? active.getAttribute(FOCUS_KEY_ATTRIBUTE) : null;
   const scrollTop = container.scrollTop;
   container.replaceChildren(...build().filter(Boolean));
   container.scrollTop = scrollTop;
-  if (focusKey === null) return;
-  for (const candidate of container.querySelectorAll(`[${FOCUS_KEY_ATTRIBUTE}]`)) {
-    if (candidate.getAttribute(FOCUS_KEY_ATTRIBUTE) === focusKey) {
-      candidate.focus();
-      return;
-    }
+  if (requestedFocusKey !== null && focusByKey(container, requestedFocusKey)) {
+    requestedFocusKey = null;
+    return;
   }
+  if (activeKey !== null) focusByKey(container, activeKey);
+}
+
+/**
+ * Focuses the first of `candidates` that actually takes focus; true when one did. An element inside a hidden panel cannot
+ * take focus, and must not consume a focus request meant for the visible copy of the same control, so the next
+ * candidate is tried. The one rule both key lookups below share.
+ * @param {Iterable<HTMLElement>} candidates in the order to try
+ * @returns {boolean}
+ */
+function focusFirstThatTakes(candidates) {
+  for (const candidate of candidates) {
+    candidate.focus();
+    if (document.activeElement === candidate) return true;
+  }
+  return false;
+}
+
+/** Focuses the element in `container` carrying `key`; true only when focus actually landed there. */
+export function focusByKey(container, key) {
+  const matching = [...container.querySelectorAll(`[${FOCUS_KEY_ATTRIBUTE}]`)].filter((candidate) => candidate.getAttribute(FOCUS_KEY_ATTRIBUTE) === key);
+  return focusFirstThatTakes(matching);
+}
+
+/**
+ * Asks the next `rebuild` that contains an element with `key` to focus it, instead of restoring the
+ * focus the visitor had. Needed when the focused element is about to disappear (a removed chip).
+ * Pair it with `clearFocusRequest` so a request nobody could honour does not outlive its change.
+ * @param {string} key a `focusKey` value
+ */
+export function requestFocus(key) {
+  requestedFocusKey = key;
+}
+
+/** Drops a focus request that no rebuild honoured. */
+export function clearFocusRequest() {
+  requestedFocusKey = null;
+}
+
+/**
+ * A "← label" link-button for returning from a card page. The arrow is decorative; the accessible name
+ * is the text beside it.
+ * @param {{text: string, key: string, onClick: function(): void}} spec
+ * @returns {HTMLElement}
+ */
+export function backLink({ text, key, onClick }) {
+  const arrow = s('svg', {
+    cls: 'rm-icon-stroke rm-back-icon',
+    attrs: { viewBox: ICON_VIEW_BOX, 'aria-hidden': 'true', focusable: 'false' },
+  }, [s('path', { attrs: { d: BACK_ARROW_PATH } })]);
+  return h('button', {
+    cls: 'rm-link-button rm-back',
+    attrs: { type: 'button', ...focusKey(key) },
+    on: { click: onClick },
+  }, [arrow, h('span', { text })]);
 }
 
 /** Builds the attribute pair that marks an element for focus restoration. */
@@ -148,6 +208,18 @@ export function formatMonthYear(value) {
   if (!match) return value;
   const monthIndex = Number(match[2]) - 1;
   return `${MONTH_NAMES[monthIndex]}${MONTH_YEAR_SEPARATOR}${match[1]}`;
+}
+
+/**
+ * The display text of a fact's answer: the chosen option label(s), joined for a list answer.
+ * An answer without a matching option (a date, a free value) shows as written.
+ * @param {{options?: Array<[string, string]>}} fact the fact definition
+ * @param {string|string[]} value the visitor's answer (an option code, or a list of codes)
+ * @returns {string}
+ */
+export function answerLabel(fact, value) {
+  const labelOf = (code) => fact.options?.find(([optionCode]) => optionCode === code)?.[1] ?? String(code);
+  return Array.isArray(value) ? value.map(labelOf).join(ANSWER_LABEL_SEPARATOR) : labelOf(value);
 }
 
 /** True only for https URLs, so a bad rules entry can never become a script link. */

@@ -1,25 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025-2026 Ruslan Zykun and Relocat contributors
 //
-// "Your profile" block on wizard step 1: summary chips of the answered
-// profile facts plus an editor listing every profile fact a supported topic
-// uses, with "Used by: …". Profile facts are set once and
-// shared by every topic.
+// "Your profile" page of the answers card, opened from the ⋯ menu: an editor listing every profile fact a
+// supported topic uses, with "Used by: …". Profile facts are set once and shared by every topic.
 
 const STRINGS = Object.freeze({
   heading: 'Your profile',
-  tag: 'PROFILE',
   note: 'Set once. Every topic uses the parts it needs.',
-  edit: 'Edit',
-  done: 'Done',
-  empty: 'No answers yet.',
-  chipSeparator: ': ',
-  untilPrefix: ' until ',
+  back: 'Back',
 });
+const HEADING_ID = 'rm-profile-title';
+const BACK_FOCUS_KEY = 'profile-back';
 const MONTH_TYPE = 'month';
 
-/** Profile facts shown in the editor: top-level (no parent) and used by a supported topic. */
 /**
+ * Profile facts shown in the editor: top-level (no parent) and used by a supported topic.
  * @param {{engine: object, common: object}} deps
  * @param {object} rules parsed rules
  * @returns {Array<{fact: object, topics: object[]}>} editable profile facts with the topics using them
@@ -31,23 +26,6 @@ export function editableProfileFacts(deps, rules) {
     .filter((fact) => fact.scope === deps.common.PROFILE_SCOPE && fact.type !== MONTH_TYPE && !fact.parent)
     .map((fact) => ({ fact, topics: usedBy(fact) }))
     .filter(({ topics: users }) => users.length > 0);
-}
-
-/** @returns {?string} 'Label: Option[ until Mon YYYY]' for an answered profile fact, else null */
-export function chipText(deps, fact, state) {
-  const value = state.facts[fact.id];
-  const option = fact.options?.find(([code]) => code === value);
-  if (!option) return null;
-  const monthValue = fact.companion ? state.facts[fact.companion] : undefined;
-  const until = monthValue ? `${STRINGS.untilPrefix}${deps.common.formatMonthYear(monthValue)}` : '';
-  return `${fact.label}${STRINGS.chipSeparator}${option[1]}${until}`;
-}
-
-function buildSummary(deps, entries, state) {
-  const { h } = deps.common;
-  const chips = entries.map(({ fact }) => chipText(deps, fact, state)).filter(Boolean);
-  if (chips.length === 0) return h('p', { cls: 'rm-note', text: STRINGS.empty });
-  return h('ul', { cls: 'rm-chips' }, chips.map((text) => h('li', { cls: 'rm-chip', text })));
 }
 
 function buildEditor(deps, entries, state, callbacks) {
@@ -64,34 +42,25 @@ function buildEditor(deps, entries, state, callbacks) {
 }
 
 /**
- * Creates the profile block.
+ * Creates the profile page. It renders nothing while `state.profileOpen` is false.
  * @param {HTMLElement} rootElement container to fill
- * @param {{onSetFact: function, onUnsetFact: function, onToggleProfile: function}} callbacks
+ * @param {{onSetFact: function, onUnsetFact: function, onCloseProfile: function}} callbacks
  * @param {{common: object, engine: object, factControls: object}} deps
- * @returns {{render: function(object): void}}
+ * @returns {{render: function(object): void, headingId: string}} `headingId` is the id of the page's heading,
+ *   which names the card while the page is shown
  */
 export function createProfile(rootElement, callbacks, deps) {
-  const { h, rebuild, focusKey } = deps.common;
+  const { h, rebuild, backLink } = deps.common;
   return {
     /** @param {object} state app state */
     render(state) {
-      const entries = editableProfileFacts(deps, state.rules);
-      rebuild(rootElement, () => [
-        h('div', { cls: 'rm-profile-header' }, [
-          h('h3', { cls: 'rm-profile-title' }, [
-            h('span', { cls: 'rm-tag rm-mono', text: STRINGS.tag, attrs: { 'aria-hidden': 'true' } }),
-            h('span', { text: STRINGS.heading }),
-          ]),
-          h('button', {
-            cls: 'rm-link-button',
-            text: state.profileOpen ? STRINGS.done : STRINGS.edit,
-            attrs: { type: 'button', 'aria-expanded': String(state.profileOpen), ...focusKey('profile-toggle') },
-            on: { click: callbacks.onToggleProfile },
-          }),
-        ]),
+      rebuild(rootElement, () => (state.profileOpen ? [
+        backLink({ text: STRINGS.back, key: BACK_FOCUS_KEY, onClick: callbacks.onCloseProfile }),
+        h('h2', { cls: 'rm-wizard-title', text: STRINGS.heading, attrs: { id: HEADING_ID, tabindex: '-1' } }),
         h('p', { cls: 'rm-note', text: STRINGS.note }),
-        state.profileOpen ? buildEditor(deps, entries, state, callbacks) : buildSummary(deps, entries, state),
-      ]);
+        buildEditor(deps, editableProfileFacts(deps, state.rules), state, callbacks),
+      ] : []));
     },
+    headingId: HEADING_ID,
   };
 }

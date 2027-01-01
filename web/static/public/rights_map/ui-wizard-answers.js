@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025-2026 Ruslan Zykun and Relocat contributors
 //
-// The three answer-management actions: download my answers (a file the user
-// keeps), load answers from such a file, and forget everything. Nothing here
+// The three answer-management actions: export answers (a file the user keeps),
+// load answers from such a file, and forget everything. They live in the
+// answers menu of the card header (ui-wizard-header.js); the result notice is a
+// separate view, shown in that same menu (it clears when the menu closes). Nothing here
 // uploads: the download is a Blob object URL and the upload is read locally.
 
+const EMPTY_NOTICE_CLASS = 'rm-answers-notice';
+const NOTICE_BASE_CLASS = `${EMPTY_NOTICE_CLASS} rm-notice`;
+const NOTICE_KIND_CLASS_PREFIX = 'rm-notice-';
+
 const STRINGS = Object.freeze({
-  exportAnswers: 'Export my answers',
+  exportAnswers: 'Export answers',
   load: 'Load answers',
-  forget: 'Forget my answers',
-  forgetQuestion: 'Delete all your answers from this browser?',
-  forgetConfirm: 'Yes, forget them',
+  forget: 'Forget my answers…',
+  forgetQuestion: 'Delete all answers from this browser?',
+  forgetConfirm: 'Forget',
   forgetCancel: 'Cancel',
   fileTooLarge: 'That file is too large to be an answers file.',
   fileUnreadable: 'The file could not be read.',
@@ -71,16 +77,8 @@ function buildSecondaryRow(deps, callbacks, state, fileInput) {
   ]);
 }
 
-function buildNotice(deps, notice) {
-  if (!notice) return null;
-  const isError = notice.kind === deps.common.NOTICE_KIND.ERROR;
-  return deps.common.h('p', {
-    cls: `rm-notice rm-notice-${notice.kind}`, text: notice.text, attrs: { role: isError ? 'alert' : 'status' },
-  });
-}
-
 /**
- * Creates the answer actions block.
+ * Creates the answer actions block (Export, Load, Forget with its inline confirmation).
  * @param {HTMLElement} rootElement container to fill
  * @param {{onDownload: function, onLoadText: function(string): void, onFileProblem: function(string): void,
  *   onForgetAsk: function, onForgetConfirm: function, onForgetCancel: function}} callbacks
@@ -101,8 +99,30 @@ export function createAnswerActions(rootElement, callbacks, deps) {
           buildSecondaryRow(deps, callbacks, state, fileInput),
           fileInput,
         ]),
-        buildNotice(deps, state.answersNotice),
       ]);
+    },
+  };
+}
+
+/**
+ * Creates the notice about the last load or file problem. `rootElement` is the menu's persistent live region: it is
+ * never inserted or removed, only its text and look change, and it is empty (no `rm-notice` class) when there is
+ * no notice. Closing the menu clears the notice (map-app.js), so it never outlives the menu it was shown in.
+ * @param {HTMLElement} rootElement the live region inside the menu
+ * @param {object} callbacks unused; kept so every view has the same factory signature
+ * @param {{common: object}} deps
+ * @returns {{render: function(object): void}}
+ */
+export function createAnswerNotice(rootElement, callbacks, deps) {
+  return {
+    /** @param {{answersNotice: ?{kind: string, text: string}}} state */
+    render(state) {
+      const notice = state.answersNotice;
+      const className = notice ? `${NOTICE_BASE_CLASS} ${NOTICE_KIND_CLASS_PREFIX}${notice.kind}` : EMPTY_NOTICE_CLASS;
+      const text = notice ? notice.text : '';
+      // Written only when it changes: rewriting the same text replaces its text node, and screen readers announce that again.
+      if (rootElement.getAttribute('class') !== className) rootElement.setAttribute('class', className);
+      if (rootElement.textContent !== text) rootElement.textContent = text;
     },
   };
 }

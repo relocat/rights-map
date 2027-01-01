@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025-2026 Ruslan Zykun and Relocat contributors
 //
-// Builds the input control for one fact: segmented buttons for enum and bool
-// facts, a year text field for year facts, and a month text field (MM/YYYY) with a Save button, in the same row, for
-// the companion month fact (shown only while its parent condition holds). Used by both
-// the profile editor and the situation step, so the two can never drift apart.
+// Builds the input control for one fact:
+//   - a switch for two-option facts and a milestone slider for ordered enums;
+//   - segmented buttons for any other enum;
+//   - chips plus an add select for list facts, and a year text field for year facts;
+//   - a month text field (MM/YYYY) with a Save button for the companion month fact. The field is ALWAYS
+//     built, on a line of its own under the switch row, and is disabled while its parent condition does
+//     not hold: a control that appears or vanishes on a toggle makes the form jump.
+// Used by both the profile editor and the situation step, so the two can never drift apart.
 
 const STRINGS = Object.freeze({
-  profileTag: 'PROFILE',
-  profileTagTitle: 'Shared across topics',
+  sharedIconText: 'Shared across topics',
   usedByPrefix: 'Used by: ',
   usedBySeparator: ', ',
   gainPrefix: '+',
@@ -22,7 +25,13 @@ const STRINGS = Object.freeze({
   saveYear: 'Save year',
   yearInvalid: 'Enter a four-digit year like 2022.',
 });
+const LINK_ICON_PATHS = Object.freeze([
+  'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+  'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+]);
 const MONTH_NAMES = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+// Duplicated on purpose (siblings cannot import each other): equals STATE_ID_PREFIX in ui-fact-switch.js.
+const SWITCH_STATE_ID_PREFIX = 'rm-switch-state-';
 const MESSAGE_ERROR = 'error';
 const MESSAGE_SUCCESS = 'success';
 const MESSAGE_CLASS = Object.freeze({ [MESSAGE_ERROR]: 'rm-month-message-error', [MESSAGE_SUCCESS]: 'rm-month-message-ok' });
@@ -38,6 +47,8 @@ const NON_DIGITS = /\D/g;
 const DELETE_INPUT_PREFIX = 'delete';
 const DISPLAY_SEPARATOR = '/';
 const STORED_SEPARATOR = '-';
+// Duplicated on purpose: sibling modules cannot import each other without losing the ?v= cache buster;
+// the value equals ICON_VIEW_BOX in ui-wizard-header.js.
 const ICON_VIEW_BOX = '0 0 24 24';
 const ENTER_ICON_PATH = 'M20 6v6a3 3 0 0 1-3 3H5M9 11l-4 4 4 4';
 // Duplicated on purpose: sibling modules cannot import each other without losing the ?v= cache
@@ -49,6 +60,8 @@ export const TYPE_BOOL = 'bool';
 const SEGMENTED_TYPES = Object.freeze([TYPE_ENUM, TYPE_BOOL]);
 /** Fact type of a four-digit year, typed into a text field. */
 export const TYPE_YEAR = 'year';
+/** Fact type of a list of option codes, such as the visitor's citizenships. */
+export const TYPE_LIST = 'list';
 const YEAR_PATTERN = /^\d{4}$/;
 const MAX_YEAR_DIGITS = 4;
 
@@ -190,14 +203,25 @@ function saveMonth(deps, input, monthFact, context, element) {
   context.onSet(monthFact.id, month);
 }
 
-/** The month field and its Save button, sharing the row of the option buttons. */
-function buildMonthEntry(deps, monthFact, context, element) {
+/** The id of the parent switch's state text ("Expired"), which tells why the month field is off. */
+function describedByStateOf(monthFact) {
+  return monthFact.parent ? `${SWITCH_STATE_ID_PREFIX}${monthFact.parent.fact}` : undefined;
+}
+
+/**
+ * The month field and its Save button. Both are `disabled` (skipped by Tab, shown muted) while the parent
+ * condition does not hold, and enabled when it does; the element tree is the same either way.
+ */
+function buildMonthEntry(deps, companion, context, element) {
   const { h, focusKey } = deps.common;
+  const { monthFact, isActive } = companion;
   const input = h('input', {
     cls: 'rm-month-input',
     attrs: {
-      type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: STRINGS.monthPlaceholder,
-      'aria-label': monthFact.label, value: formatMonthForInput(context.facts[monthFact.id]), ...focusKey(`fact:${monthFact.id}`),
+      type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: STRINGS.monthPlaceholder, disabled: !isActive,
+      'aria-label': monthFact.label, 'aria-describedby': describedByStateOf(monthFact),
+      // A month that no longer counts is not shown as if it did; it stays stored and returns with the parent.
+      value: isActive ? formatMonthForInput(context.facts[monthFact.id]) : '', ...focusKey(`fact:${monthFact.id}`),
     },
   });
   attachMonthFormatting(input, () => showMessage(deps, monthFact, element, null));
@@ -211,7 +235,7 @@ function buildMonthEntry(deps, monthFact, context, element) {
     input,
     h('button', {
       cls: 'rm-month-save',
-      attrs: { type: 'button', 'aria-label': STRINGS.saveDate, ...focusKey(`fact:${monthFact.id}:save`) },
+      attrs: { type: 'button', 'aria-label': STRINGS.saveDate, disabled: !isActive, ...focusKey(`fact:${monthFact.id}:save`) },
       on: { click: save },
     }, [saveIcon(deps)]),
   ]);
@@ -258,7 +282,7 @@ function buildYearEntry(deps, fact, context, messageElement) {
 function buildYearField(deps, fact, context) {
   const { h } = deps.common;
   const message = h('p', { cls: 'rm-month-message rm-month-message-error', attrs: { 'aria-live': 'polite' } });
-  return h('fieldset', { cls: 'rm-fact' }, [
+  return h('fieldset', { cls: 'rm-fact rm-year-field' }, [
     buildLegend(deps, fact, context),
     context.usedBy ? h('p', { cls: 'rm-used-by', text: usedByText(context.usedBy) }) : null,
     h('div', { cls: 'rm-options' }, [buildYearEntry(deps, fact, context, message)]),
@@ -266,22 +290,49 @@ function buildYearField(deps, fact, context) {
   ]);
 }
 
-/** The month fact attached to `fact`, only while its parent condition holds. */
+/** A list fact's fieldset: the legend, then the chips and the add select from ui-fact-list.js. */
+function buildListField(deps, fact, context) {
+  const { h } = deps.common;
+  return h('fieldset', { cls: 'rm-fact' }, [
+    buildLegend(deps, fact, context),
+    context.usedBy ? h('p', { cls: 'rm-used-by', text: usedByText(context.usedBy) }) : null,
+    deps.listControl.buildListEntry(fact, context),
+  ]);
+}
+
+/**
+ * The month fact attached to `fact`, and whether its parent condition holds right now. The month entry is
+ * built either way; `isActive` only decides whether it can be used. The stored month still counts only
+ * while the parent holds (the engine enforces that), so a disabled field never changes any result.
+ * @returns {{monthFact: object, isActive: boolean}|null} null when `fact` has no companion month
+ */
 function companionOf(deps, fact, context) {
   if (!fact.companion) return null;
   const monthFact = deps.engine.factDefinition(context.rules, fact.companion);
-  const isParentMatched = monthFact?.parent && context.facts[monthFact.parent.fact] === monthFact.parent.equals;
-  return isParentMatched ? monthFact : null;
+  if (!monthFact) return null;
+  const isActive = Boolean(monthFact.parent) && context.facts[monthFact.parent.fact] === monthFact.parent.equals;
+  return { monthFact, isActive };
+}
+
+/** Link icon marking a fact shared by every topic; the words are for assistive technology. */
+function buildSharedIcon(deps) {
+  const { h, s } = deps.common;
+  const icon = s('svg', {
+    cls: 'rm-icon-stroke rm-shared-icon-svg',
+    attrs: { viewBox: ICON_VIEW_BOX, 'aria-hidden': 'true', focusable: 'false' },
+  }, LINK_ICON_PATHS.map((path) => s('path', { attrs: { d: path } })));
+  return h('span', { cls: 'rm-shared-icon', attrs: { title: STRINGS.sharedIconText } }, [
+    icon,
+    h('span', { cls: 'rm-visually-hidden', text: STRINGS.sharedIconText }),
+  ]);
 }
 
 function buildLegend(deps, fact, context) {
   const { h } = deps.common;
-  const showTag = fact.scope === deps.common.PROFILE_SCOPE && context.showProfileTag;
+  const showIcon = fact.scope === deps.common.PROFILE_SCOPE && context.showProfileTag;
   return h('legend', { cls: 'rm-fact-legend' }, [
     h('span', { text: fact.label }),
-    showTag
-      ? h('span', { cls: 'rm-tag rm-mono', text: STRINGS.profileTag, attrs: { title: STRINGS.profileTagTitle } })
-      : null,
+    showIcon ? buildSharedIcon(deps) : null,
   ]);
 }
 
@@ -291,30 +342,71 @@ function usedByText(topicTitles) {
 
 /**
  * The message line under a fact that has a companion month. It is always built, empty or not, so its
- * reserved height (see rights_map.css) never changes when a message appears, disappears, or the
- * month field itself is hidden.
+ * reserved height (see rights_map.css) never changes when a message appears or disappears.
  */
 function buildMessageLine(deps, monthFact) {
   const { h } = deps.common;
   const element = h('p', { cls: 'rm-month-message', attrs: { 'aria-live': 'polite' } });
-  const remembered = monthFact ? deps.messages.get(monthFact.id) : undefined;
-  if (monthFact && remembered) showMessage(deps, monthFact, element, remembered);
+  const remembered = deps.messages.get(monthFact.id);
+  if (remembered) showMessage(deps, monthFact, element, remembered);
   return element;
+}
+
+/**
+ * The companion month's entry and message line for `fact`, or nulls when it has none.
+ * Side effect: when the parent no longer holds, the remembered Save message about that month is dropped from
+ * `deps.messages`, because the month no longer counts.
+ * @returns {{entry: HTMLElement|null, message: HTMLElement|null}}
+ */
+function buildCompanionParts(deps, fact, context) {
+  const companion = companionOf(deps, fact, context);
+  if (companion === null) return { entry: null, message: null };
+  if (!companion.isActive) deps.messages.delete(companion.monthFact.id);
+  const message = buildMessageLine(deps, companion.monthFact);
+  return { entry: buildMonthEntry(deps, companion, context, message), message };
+}
+
+/** True for ordered enums (German level, education), shown as a milestone slider. */
+function isSliderFact(fact) {
+  return fact.type === TYPE_ENUM && fact.ordered === true;
+}
+
+/** The shared-answer icon and used-by line a fact shows around its switch or slider. */
+function buildSharedParts(deps, fact, context) {
+  const { h } = deps.common;
+  const showIcon = fact.scope === deps.common.PROFILE_SCOPE && context.showProfileTag;
+  return {
+    icon: showIcon ? buildSharedIcon(deps) : null,
+    usedBy: context.usedBy ? h('p', { cls: 'rm-used-by', text: usedByText(context.usedBy) }) : null,
+  };
+}
+
+/** An ordered enum as a milestone slider. */
+function buildSliderField(deps, fact, context) {
+  return deps.sliderControl.createFactSlider(fact, context, { common: deps.common, parts: buildSharedParts(deps, fact, context) });
+}
+
+/** A two-option fact as a switch; the companion month entry (passport) is the compact line under the switch row. */
+function buildSwitchField(deps, fact, context) {
+  const { entry, message } = buildCompanionParts(deps, fact, context);
+  const parts = { ...buildSharedParts(deps, fact, context), companion: entry, message };
+  return deps.switchControl.createFactSwitch(fact, context, { common: deps.common, parts });
 }
 
 function buildField(deps, fact, context) {
   const { h } = deps.common;
   if (fact.type === TYPE_YEAR) return buildYearField(deps, fact, context);
+  if (fact.type === TYPE_LIST) return buildListField(deps, fact, context);
   if (!SEGMENTED_TYPES.includes(fact.type)) return null;
-  const monthFact = companionOf(deps, fact, context);
-  if (fact.companion && !monthFact) deps.messages.delete(fact.companion);
-  const message = fact.companion ? buildMessageLine(deps, monthFact) : null;
+  if (deps.engine.isSwitchFact(fact)) return buildSwitchField(deps, fact, context);
+  if (isSliderFact(fact)) return buildSliderField(deps, fact, context);
+  const { entry, message } = buildCompanionParts(deps, fact, context);
   return h('fieldset', { cls: 'rm-fact' }, [
     buildLegend(deps, fact, context),
     context.usedBy ? h('p', { cls: 'rm-used-by', text: usedByText(context.usedBy) }) : null,
     h('div', { cls: 'rm-options' }, [
       ...fact.options.map((option) => buildOption(deps, fact, option, context)),
-      monthFact ? buildMonthEntry(deps, monthFact, context, message) : null,
+      entry,
     ]),
     message,
   ]);
@@ -324,11 +416,14 @@ function buildField(deps, fact, context) {
  * Creates the fact-control builder.
  * @param {object} common helpers from ui-common.js
  * @param {object} engine engine.js exports (for the companion month fact lookup)
+ * @param {{buildListEntry: function}} listControl the list-fact control from ui-fact-list.js
+ * @param {{createFactSwitch: function}} switchControl the two-option control from ui-fact-switch.js
+ * @param {{createFactSlider: function}} sliderControl the ordered-enum control from ui-fact-slider.js
  * @returns {{buildField: function(object, object): (HTMLElement|null)}}
  */
-export function createFactControls(common, engine) {
+export function createFactControls(common, engine, listControl, switchControl, sliderControl) {
   // Save messages by month fact id: a commit re-renders the card, which would otherwise erase them.
-  const deps = { common, engine, messages: new Map() };
+  const deps = { common, engine, listControl, switchControl, sliderControl, messages: new Map() };
   return {
     /**
      * Builds one fact's fieldset.

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  STORAGE_KEY, createFactStore, serializeExport, parseExport, migrateFactSet, FactSetImportError,
+  STORAGE_KEY, CITIZENSHIPS_MAX, createFactStore, serializeExport, parseExport, migrateFactSet, FactSetImportError,
 } from '../../../web/static/public/rights_map/factset-store.js';
 import { scopeFactSet, findTopic } from '../../../web/static/public/rights_map/engine.js';
 
@@ -43,8 +43,8 @@ test('one fact set — a profile fact set in one topic is seen by every topic us
 
 test('storage that throws falls back to memory and reports not persistent', () => {
   const store = createFactStore(throwingStorage, RULES);
-  store.set('nat', 'UA');
-  assert.equal(store.facts().nat, 'UA');
+  store.set('citizenships', ['UA']);
+  assert.deepEqual(store.facts().citizenships, ['UA']);
   assert.equal(store.isPersistent, false);
 });
 
@@ -56,14 +56,14 @@ test('corrupt stored JSON yields an empty fact set', () => {
 test('clear removes everything from storage', () => {
   const storage = memoryStorage();
   const store = createFactStore(storage, RULES);
-  store.set('nat', 'UA');
+  store.set('citizenships', ['UA']);
   store.clear();
   assert.deepEqual(store.facts(), {});
   assert.equal(storage.getItem(STORAGE_KEY), null);
 });
 
 test('export → import round-trips unchanged', () => {
-  const facts = { nat: 'UA', passport: 'valid', passport_until: '2028-03', german: 'A2', ua_exit_proof: 'no' };
+  const facts = { citizenships: ['UA'], passport: 'valid', passport_until: '2028-03', german: 'A2', ua_exit_proof: 'no' };
   assert.deepEqual(parseExport(serializeExport(facts, RULES), RULES), facts);
 });
 
@@ -76,7 +76,7 @@ test('migration renames and maps values; unmapped values become unanswered', () 
 });
 
 test('import rejects the whole file on one invalid value', () => {
-  const text = JSON.stringify({ fact_schema: 1, facts: { nat: 'UA', passport_until: '2028-13' } });
+  const text = JSON.stringify({ fact_schema: 2, facts: { citizenships: ['UA'], passport_until: '2028-13' } });
   assert.throws(() => parseExport(text, RULES), FactSetImportError);
 });
 
@@ -89,7 +89,7 @@ test('import rejects non-JSON and wrong shapes', () => {
 test('import error messages never echo values', () => {
   const secret = 'ZZ-SECRET';
   try {
-    parseExport(JSON.stringify({ fact_schema: 1, facts: { nat: secret } }), RULES);
+    parseExport(JSON.stringify({ fact_schema: 2, facts: { citizenships: [secret] } }), RULES);
     assert.fail('expected FactSetImportError');
   } catch (error) {
     assert.ok(error instanceof FactSetImportError);
@@ -98,24 +98,24 @@ test('import error messages never echo values', () => {
 });
 
 test('unknown facts are dropped on load', () => {
-  const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ fact_schema: 1, facts: { nat: 'UA', legacy: 'x' } }) });
-  assert.deepEqual(createFactStore(storage, RULES).facts(), { nat: 'UA' });
+  const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ fact_schema: 2, facts: { citizenships: ['UA'], legacy: 'x' } }) });
+  assert.deepEqual(createFactStore(storage, RULES).facts(), { citizenships: ['UA'] });
 });
 
 test('subscribers are notified on every mutation and can unsubscribe', () => {
   const store = createFactStore(memoryStorage(), RULES);
   let calls = 0;
   const unsubscribe = store.subscribe(() => { calls += 1; });
-  store.set('nat', 'UA');
-  store.unset('nat');
+  store.set('citizenships', ['UA']);
+  store.unset('citizenships');
   unsubscribe();
-  store.set('nat', 'BY');
+  store.set('citizenships', ['BY']);
   assert.equal(calls, 2);
 });
 
 test('import drops unknown fact ids and keeps the known facts', () => {
-  const text = JSON.stringify({ fact_schema: 1, facts: { nat: 'UA', legacy: 'x' } });
-  assert.deepEqual(parseExport(text, RULES), { nat: 'UA' });
+  const text = JSON.stringify({ fact_schema: 2, facts: { citizenships: ['UA'], legacy: 'x' } });
+  assert.deepEqual(parseExport(text, RULES), { citizenships: ['UA'] });
 });
 
 test('import rejects a newer schema', () => {
@@ -123,21 +123,21 @@ test('import rejects a newer schema', () => {
 });
 
 test('stored data of the wrong shape yields an empty fact set without throwing', () => {
-  for (const stored of ['{"fact_schema": 1, "facts": []}', '{"fact_schema": "1", "facts": {"nat": "UA"}}', 'null', '[]', '"x"']) {
+  for (const stored of ['{"fact_schema": 1, "facts": []}', '{"fact_schema": "2", "facts": {"citizenships": ["UA"]}}', 'null', '[]', '"x"']) {
     assert.deepEqual(createFactStore(memoryStorage({ [STORAGE_KEY]: stored }), RULES).facts(), {}, stored);
   }
 });
 
 test('a __proto__ key is never copied on import, load or migration', () => {
-  const text = '{"fact_schema": 1, "facts": {"nat": "UA", "__proto__": {"polluted": "yes"}}}';
+  const text = '{"fact_schema": 2, "facts": {"citizenships": ["UA"], "__proto__": {"polluted": "yes"}}}';
   const facts = parseExport(text, RULES);
-  assert.deepEqual(facts, { nat: 'UA' });
+  assert.deepEqual(facts, { citizenships: ['UA'] });
   assert.equal(Object.getPrototypeOf(facts), Object.prototype);
   assert.equal(facts.polluted, undefined);
   const loaded = createFactStore(memoryStorage({ [STORAGE_KEY]: text }), RULES).facts();
   assert.equal(loaded.polluted, undefined);
   const rules = structuredClone(RULES);
-  rules.fact_schema = 2;
-  rules.migrations = [{ from: 1, to: 2, rename: { nat: '__proto__' }, map: {} }];
+  rules.fact_schema = 3;
+  rules.migrations = [{ from: 2, to: 3, rename: { citizenships: '__proto__' }, map: {} }];
   assert.deepEqual(migrateFactSet(JSON.parse(text), rules), {});
 });

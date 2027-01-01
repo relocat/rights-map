@@ -15,6 +15,7 @@ const STRINGS = Object.freeze({
   warningLead: 'Warning.',
   caveatLead: 'Caveat.',
   draftNote: 'Draft data · to verify',
+  legalSummary: 'Legal basis & sources',
   basisHeading: 'Legal basis',
   sourcesHeading: 'Sources',
   effectiveLabel: 'In force since',
@@ -34,7 +35,11 @@ const PLACEHOLDER_PATTERN = /\{([a-z0-9_]+)\}/g;
 const EXTERNAL_LINK_REL = 'noopener noreferrer';
 const EXTERNAL_LINK_TARGET = '_blank';
 const TITLE_ID = 'rm-detail-title';
+const PLACE_ROLE = 'region';
 const REPORT_FOCUS_KEY = 'detail-report';
+const LEGAL_SELECTOR = 'details.rm-legal';
+const TITLE_CLASS = 'rm-detail-title';
+const VISUALLY_HIDDEN_CLASS = 'rm-visually-hidden';
 
 /**
  * Replaces `{factId}` with the month-formatted answer; the value stays in this DOM text only.
@@ -167,33 +172,75 @@ export function describeSelection(deps, state) {
   return { status: entry.status, label: topic.labels[entry.status], entry, topic };
 }
 
-function buildBody(deps, state, description) {
+/** The closed-by-default fold holding the legal basis, sources, dates and the report button. */
+function buildLegalFold(deps, state, description, isOpen) {
   const { h } = deps.common;
   const detail = description.entry?.detail ?? {};
   const name = state.countryNames[state.selectedIso2];
-  return [
-    buildStatusBadge(deps, description.status, description.label),
-    description.topic ? buildWarnings(deps, state) : [],
-    description.entry ? buildStaleWarning(deps, detail) : null,
-    description.entry ? buildDisputedNote(deps, state) : null,
-    h('p', { cls: 'rm-reason', text: detail.reason ?? description.reason ?? STRINGS.noDetailReason }),
-    detail.caveat ? h('p', { cls: 'rm-caveat' }, [
-      h('strong', { text: `${STRINGS.caveatLead} ` }), h('span', { text: detail.caveat })]) : null,
-    description.entry?.draft ? h('p', { cls: 'rm-draft-note', text: STRINGS.draftNote }) : null,
+  const content = [
     buildList(deps, STRINGS.basisHeading, (detail.basis ?? []).map((basis) => h('li', { text: basis }))),
     buildList(deps, STRINGS.sourcesHeading, buildSourceLinks(deps, state.rules, detail.sources ?? [])),
     description.entry ? buildDates(deps, detail) : null,
     description.entry ? buildReportButton(deps, state, name) : null,
+  ].filter((node) => node !== null);
+  if (content.length === 0) return null;
+  return h('details', { cls: 'rm-legal', attrs: isOpen ? { open: '' } : {} }, [
+    h('summary', { text: STRINGS.legalSummary }),
+    ...content,
+  ]);
+}
+
+/**
+ * Inside the result card the header already prints the country and the verdict, so the badge would
+ * repeat the verdict. Without a verdict (no topic yet) the badge is the only status line and stays.
+ */
+function shouldShowStatusBadge(deps, state) {
+  return !deps.inResultCard || deps.modules['ui-result-header'].verdictText(deps, state) === null;
+}
+
+/**
+ * The reason with the warnings and notes about it. The notes come first, except for the statuses a topic lists in
+ * `reason_first`: there the reason opens with a condition that must stand directly under the verdict.
+ */
+function buildReasonBlock(deps, state, description) {
+  const { h } = deps.common;
+  const detail = description.entry?.detail ?? {};
+  const reason = h('p', { cls: 'rm-reason', text: detail.reason ?? description.reason ?? STRINGS.noDetailReason });
+  const notes = [
+    description.topic ? buildWarnings(deps, state) : [],
+    description.entry ? buildStaleWarning(deps, detail) : null,
+    description.entry ? buildDisputedNote(deps, state) : null,
+  ].flat();
+  const isReasonFirst = description.topic?.reason_first?.includes(description.status) === true;
+  return isReasonFirst ? [reason, ...notes] : [...notes, reason];
+}
+
+function buildBody(deps, state, description, isLegalOpen) {
+  const { h } = deps.common;
+  const detail = description.entry?.detail ?? {};
+  return [
+    shouldShowStatusBadge(deps, state) ? buildStatusBadge(deps, description.status, description.label) : null,
+    ...buildReasonBlock(deps, state, description),
+    detail.caveat ? h('p', { cls: 'rm-caveat' }, [
+      h('strong', { text: `${STRINGS.caveatLead} ` }), h('span', { text: detail.caveat })]) : null,
+    description.entry?.draft ? h('p', { cls: 'rm-draft-note', text: STRINGS.draftNote }) : null,
+    buildLegalFold(deps, state, description, isLegalOpen),
     h('p', { cls: 'rm-disclaimer', text: STRINGS.disclaimer }),
   ].flat();
 }
 
 function buildHeader(deps, state, description, onClose) {
   const { h, focusKey } = deps.common;
+  const name = state.countryNames[state.selectedIso2];
+  // In the result card the select shows the country and the card header holds the ×; the heading stays
+  // as the region's label and the focus target, but only for assistive technology.
+  if (deps.inResultCard) {
+    return h('h2', { cls: `${TITLE_CLASS} ${VISUALLY_HIDDEN_CLASS}`, text: name, attrs: { id: TITLE_ID, tabindex: '-1' } });
+  }
   return h('div', { cls: 'rm-detail-header' }, [
     h('div', {}, [
       h('p', { cls: 'rm-eyebrow', text: description.topic?.title ?? STRINGS.noTopicEyebrow }),
-      h('h2', { cls: 'rm-detail-title', text: state.countryNames[state.selectedIso2], attrs: { id: TITLE_ID, tabindex: '-1' } }),
+      h('h2', { cls: TITLE_CLASS, text: name, attrs: { id: TITLE_ID, tabindex: '-1' } }),
     ]),
     h('button', {
       cls: 'rm-icon-button', text: '×', attrs: { type: 'button', 'aria-label': STRINGS.closeLabel, ...focusKey('detail-close') },
@@ -207,11 +254,17 @@ function buildHeader(deps, state, description, onClose) {
  * @param {HTMLElement} rootElement the <aside> to fill
  * @param {{onClose: function(): void}} callbacks
  * @param {{common: object, engine: object, reportsEnabled: boolean, openReport: function(object): void,
- *   today: number, staleAfterDays: number, isDisputed: function(?object, string, string): boolean}} deps
+ *   today: number, staleAfterDays: number, isDisputed: function(?object, string, string): boolean,
+ *   scrollHost: (HTMLElement|undefined)}} deps
  *   `today` is the page-load time in epoch milliseconds, set once by map-app (the engine stays clock-free)
+ *   `scrollHost` (optional) is the scrolling card when this view is nested in one (defaults to `rootElement`)
+ *   `inResultCard` (optional) drops the eyebrow, the visible heading, the × and a repeated verdict badge; then
+ *   `modules['ui-result-header'].verdictText` is required
  * @returns {{render: function(object): void}}
  */
 export function createDetail(rootElement, callbacks, deps) {
+  // A named region: aria-labelledby is ignored on a generic div, and the slot is a plain div in the result card.
+  rootElement.setAttribute('role', PLACE_ROLE);
   rootElement.setAttribute('aria-labelledby', TITLE_ID);
   let shownIso2 = null;
   return {
@@ -223,12 +276,14 @@ export function createDetail(rootElement, callbacks, deps) {
         return;
       }
       const description = describeSelection(deps, state);
+      // A re-render for the same country must not fold a legal section the visitor opened.
+      const isLegalOpen = shownIso2 === state.selectedIso2 && rootElement.querySelector(LEGAL_SELECTOR)?.open === true;
       deps.common.rebuild(rootElement, () => [
         buildHeader(deps, state, description, callbacks.onClose),
-        ...buildBody(deps, state, description),
+        ...buildBody(deps, state, description, isLegalOpen),
       ]);
       // A newly selected country moves focus to its heading; re-renders for other reasons keep focus.
-      if (shownIso2 !== state.selectedIso2) deps.common.focusHeadingFromTop(rootElement, rootElement.querySelector('h2'));
+      if (shownIso2 !== state.selectedIso2) deps.common.focusHeadingFromTop(deps.scrollHost ?? rootElement, rootElement.querySelector('h2'));
       shownIso2 = state.selectedIso2;
     },
   };

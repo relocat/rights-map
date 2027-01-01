@@ -23,6 +23,7 @@ path = [
   "geo/sources.lock.json",
   "tests/js/rights_map/conformance/**",
   "tests/js/rights_map/validator-parity/fixtures/**",
+  "tests/js/rights_map/fixtures/**",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = "2025-2026 Ruslan Zykun and Relocat contributors"

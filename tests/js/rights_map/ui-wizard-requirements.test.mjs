@@ -14,6 +14,7 @@ const PUBLIC_DIR = join(ROOT, 'web', 'static', 'public', 'rights_map');
 const load = (name) => import(pathToFileURL(join(PUBLIC_DIR, name)).href);
 const view = await load('ui-wizard-requirements.js');
 const situation = await load('ui-wizard-situation.js');
+const citizenship = await load('ui-citizenship.js');
 const wizard = await load('ui-wizard.js');
 const common = await load('ui-common.js');
 const metrics = await load('authority-metrics.js');
@@ -25,6 +26,7 @@ const COUNTRY_TOPIC = RULES.topics.find((topic) => topic.granularity !== 'author
 const BY_AGS = engine.authorityIndex(AUTHORITIES);
 
 const TODAY = '2026-10';
+const SCROLLED_PX = 300;
 const BERLIN = '11000';
 const NO_AUTHORITY = '01001';
 const NO_AUTHORITY_NAME = 'Flensburg';
@@ -116,11 +118,18 @@ test('requirementSymbol maps every state to its symbol', () => {
   assert.equal(view.requirementSymbol('info'), '•');
 });
 
+test('the checklist heading reads "Requirements vs. your answers"', () => {
+  const root = rendered(FIVE_YEARS_AGO_FACTS);
+  const headings = findAll(root, (node) => hasClass(node, 'rm-section-heading')).map(textOf);
+  assert.ok(headings.includes('Requirements vs. your answers'), headings.join('|'));
+});
+
 test('each requirement state shows its symbol and state word; info items show no state word', () => {
   const root = rendered({ ...FIVE_YEARS_AGO_FACTS, german: 'B1', passport: 'expired' });
   assert.match(requirementText(root, 'residence'), /^✓.*5 years lawful residence.*Met/);
   assert.match(requirementText(root, 'identity'), /^!.*Not met/);
-  assert.match(requirementText(root, 'test'), /^\?.*Answer to check/);
+  assert.match(requirementText(root, 'test'), /^!.*Not met/);
+  assert.match(requirementText(rendered({}), 'residence'), /^\?.*Answer to check/);
   const info = requirementText(root, 'convictions');
   assert.match(info, /^•.*No relevant convictions/);
   assert.doesNotMatch(info, /Met|Not met|Answer to check/);
@@ -134,7 +143,7 @@ test('an unmet residence note names the month the visitor becomes eligible', () 
 
 test('checklist and estimate respond to german and de_residence_since changes', () => {
   const before = rendered({ de_residence_since: '2015' });
-  assert.match(requirementText(before, 'german'), /Answer to check/);
+  assert.match(requirementText(before, 'german'), /Not met/);
   const after = rendered({ de_residence_since: '2015', german: 'B1' });
   assert.match(requirementText(after, 'german'), /Met/);
   const headline = (root) => textOf(byClass(root, 'rm-estimate-headline')[0]);
@@ -147,6 +156,40 @@ test('nat test and livelihood show without lever badges', () => {
   assert.equal(byClass(root, 'rm-lever-badge').length, 0);
   assert.match(requirementText(root, 'test'), /Met/);
   assert.match(requirementText(root, 'livelihood'), /Met/);
+});
+
+test("a requirement row shows the visitor's current answer to the fact it checks", () => {
+  const root = rendered({ ...FIVE_YEARS_AGO_FACTS, german: 'B1', passport: 'expired' });
+  assert.match(requirementText(root, 'german'), /B1$/);
+  assert.match(requirementText(root, 'identity'), /Expired$/);
+  assert.match(requirementText(root, 'residence'), /2015$/);
+});
+
+test('a requirement row shows no answer for a start_unanswered fact or an informational item', () => {
+  const root = rendered(FIVE_YEARS_AGO_FACTS);
+  // The stored residence year plus the three start values the rows were judged with; the passport
+  // (start_unanswered) and the informational items stay empty.
+  assert.equal(byClass(root, 'rm-requirement-answer').length, 4);
+  assert.doesNotMatch(requirementText(root, 'identity'), /Valid|Expired|Not answered/);
+  assert.doesNotMatch(requirementText(root, 'convictions'), /Valid|Expired|Not answered/);
+  const deps = { common, engine };
+  const state = stateFor({ german: 'B1' });
+  assert.equal(view.requirementAnswer(deps, state, TOPIC, { id: 'convictions' }), null);
+  assert.equal(view.requirementAnswer(deps, state, TOPIC, { id: 'german' }), 'B1');
+});
+
+test('requirementAnswer shows the start value the row was judged with when nothing is stored', () => {
+  const deps = { common, engine };
+  const state = stateFor({});
+  const german = engine.factDefinition(RULES, 'german');
+  assert.equal(view.requirementAnswer(deps, state, TOPIC, { id: 'german' }), german.options[0][1]);
+});
+
+test('requirementAnswer shows nothing for a start_unanswered fact that is not stored', () => {
+  const topic = { requirements: [{ id: 'passport-check', met: { passport: 'valid' } }] };
+  const deps = { common, engine };
+  assert.equal(view.requirementAnswer(deps, stateFor({}), topic, { id: 'passport-check' }), null);
+  assert.equal(view.requirementAnswer(deps, stateFor({ passport: 'valid' }), topic, { id: 'passport-check' }), 'Valid');
 });
 
 test('estimateText covers apply now, a future date, a window, open end, unconfirmed, no district and no data', () => {
@@ -195,28 +238,97 @@ test('no rendered text is an imperative from the mockup', () => {
   for (const phrase of IMPERATIVES) assert.ok(!text.includes(phrase), phrase);
 });
 
-test('the situation prompt of an authority topic promises the estimate', () => {
+test('the situation prompt is a count only: the number of missing questions, no labels, one short line', () => {
   const root = fakeElement('div');
-  const created = situation.createSituation(root, {}, { common, engine, factControls: { buildField: () => null } });
+  const created = situation.createSituation(root, {}, { common, engine, factControls: { buildField: () => null }, parts: { citizenship } });
   created.render(stateFor({}));
   const prompt = byClass(root, 'rm-prompt')[0];
-  assert.match(textOf(prompt), /^Answer \d+ questions? to see your estimate$/);
-  assert.ok(!textOf(prompt).includes('colour the map'));
+  assert.match(textOf(prompt), /^Answer \d+ more questions?$/);
+  assert.equal(prompt.attributes.title, undefined);
   assert.ok(SITUATION_FACTS_TO_ANSWER > 0);
+  const single = stateFor({});
+  single.result = { ...single.result, missing: single.result.missing.slice(0, 1) };
+  created.render(single);
+  assert.equal(textOf(byClass(root, 'rm-prompt')[0]), 'Answer 1 more question');
 });
 
-test('the wizard badges the naturalisation topic as Germany pilot', () => {
+test('a topic with required questions keeps its prompt line: a short done line replaces it once nothing is missing', () => {
+  const root = fakeElement('div');
+  const created = situation.createSituation(root, {}, { common, engine, factControls: { buildField: () => null }, parts: { citizenship } });
+  created.render(stateFor({}));
+  assert.equal(byClass(root, 'rm-prompt').length, 1);
+  assert.equal(byClass(root, 'rm-prompt-done').length, 0);
+  const complete = stateFor({});
+  complete.result = { ...complete.result, missing: [] };
+  created.render(complete);
+  assert.equal(byClass(root, 'rm-prompt').length, 0);
+  assert.equal(textOf(byClass(root, 'rm-prompt-done')[0]), 'All set — see the result');
+});
+
+/** Renders step 1 of the wizard for the given stored answers and returns the topic list's head element. */
+function renderTopicList(facts) {
   const root = fakeElement('section');
   const parts = {
-    createSituation: () => ({ render() {} }), createRequirements: () => ({ render() {} }),
-    createProfile: () => ({ render() {} }), createAnswerActions: () => ({ render() {} }),
+    createSummaryTips: () => ({ render() {} }), createSituation: () => ({ render() {} }), createOrigin: () => ({ render() {} }), createRequirements: () => ({ render() {} }),
+    createProfile: () => ({ render() {} }), createSharedAnswers: () => ({ render() {} }), createWizardHeader: () => ({ render() {}, button: fakeElement('button'), menu: fakeElement('div') }), citizenship,
   };
-  const created = wizard.createWizard(root, {}, { common, engine, parts });
-  created.render({ ...stateFor({}), topicId: null, step: common.STEP_TOPIC });
-  const head = root.children[1];
-  const badges = byClass(head, 'rm-badge-pilot');
+  const created = wizard.createWizard(root, {}, { common, engine, parts, factControls: { buildField: () => null } });
+  created.render({ ...stateFor(facts), topicId: null, step: common.STEP_TOPIC });
+  return byClass(root, 'rm-wizard-head')[0];
+}
+
+const topicButtonOf = (head, title) => byClass(head, 'rm-topic').find((button) => textOf(byClass(button, 'rm-topic-title')[0]) === title);
+
+test('the wizard badges the naturalisation topic as Germany pilot once the citizenship is set', () => {
+  const badges = byClass(renderTopicList({ citizenships: ['UA'] }), 'rm-badge-pilot');
   assert.equal(badges.length, 1);
   assert.equal(textOf(badges[0]), 'Germany pilot');
+});
+
+test('a locked topic is aria-disabled and described by the citizenship reason, and keeps its own data badge', () => {
+  const head = renderTopicList({});
+  const locked = byClass(head, 'rm-topic').filter((button) => button.attributes['aria-disabled'] === 'true');
+  assert.deepEqual(locked.map((button) => textOf(byClass(button, 'rm-topic-title')[0])).sort(), ['Naturalisation', 'Ukrainian temporary protection']);
+  // The reason element itself is the citizenship field's (tested in ui-citizenship.test.mjs; this wizard has a stub field).
+  for (const button of locked) {
+    assert.equal(button.attributes['aria-describedby'], citizenship.CITIZENSHIPS_REASON_ELEMENT_ID);
+    assert.equal(byClass(button, 'rm-badge-small').length, 1, 'exactly the data badge, nothing added');
+  }
+  const blueCard = topicButtonOf(head, 'EU Blue Card');
+  assert.equal(blueCard.attributes['aria-disabled'], undefined);
+  assert.equal(blueCard.attributes['aria-describedby'], undefined);
+});
+
+test('a topic button has the same children locked or not: no lock badge, no badge column, no hidden copy', () => {
+  const shape = (facts) => byClass(renderTopicList(facts), 'rm-topic').map((button) => textOf(button));
+  assert.deepEqual(shape({}), shape({ citizenships: ['UA'] }));
+  const head = renderTopicList({});
+  for (const name of ['rm-badge-locked', 'rm-topic-badge-slot', 'rm-topic-badge-sizer']) assert.equal(byClass(head, name).length, 0, name);
+});
+
+test('an unlocked topic has no aria-disabled and no aria-describedby', () => {
+  const head = renderTopicList({ citizenships: ['UA'] });
+  assert.equal(byClass(head, 'rm-topic').filter((button) => button.attributes['aria-disabled'] !== undefined || button.attributes['aria-describedby'] !== undefined).length, 0);
+});
+
+test('the wizard scrolls back to its top when the answers view is reached again', () => {
+  const root = fakeElement('section');
+  const noView = () => ({ render() {} });
+  const parts = {
+    createSummaryTips: noView, createSituation: noView, createOrigin: noView, createRequirements: noView, createProfile: noView,
+    createSharedAnswers: noView, createWizardHeader: () => ({ render() {}, button: fakeElement('button'), menu: fakeElement('div') }), citizenship,
+  };
+  const created = wizard.createWizard(root, {}, { common, engine, parts, factControls: { buildField: () => null } });
+  const answersState = { ...stateFor({}), sheetView: 'answers' };
+  created.render({ ...answersState, sheetView: 'result' });
+  root.scrollTop = SCROLLED_PX;
+  created.render({ ...answersState, sheetView: 'result' });
+  assert.equal(root.scrollTop, SCROLLED_PX, 're-renders for the same view keep the offset');
+  created.render(answersState);
+  assert.equal(root.scrollTop, 0, 'returning to the answers view starts at the top');
+  root.scrollTop = SCROLLED_PX;
+  created.render(answersState);
+  assert.equal(root.scrollTop, SCROLLED_PX, 'a re-render of the visible answers keeps the offset');
 });
 
 test('the module source builds text nodes only and has no report or fact-set transport', () => {

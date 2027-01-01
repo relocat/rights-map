@@ -9,14 +9,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const MODULE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'web', 'static', 'public', 'rights_map');
 const { applyDefaultOverrides } = await import(pathToFileURL(join(MODULE_DIR, 'map-app.js')).href);
+const engine = await import(pathToFileURL(join(MODULE_DIR, 'engine.js')).href);
+const { readFileSync } = await import('node:fs');
 
 const TP_TOPIC = 'ua-tp';
 const BLUE_CARD_TOPIC = 'eu-blue-card';
-const FILE_TP_DEFAULTS = Object.freeze({ nat: 'UA', ua_military_obligation: 'yes' });
+const FILE_TP_DEFAULTS = Object.freeze({ citizenships: ['UA'], ua_military_obligation: 'yes' });
 const FILE_BLUE_CARD_DEFAULTS = Object.freeze({ degree: 'uni' });
-const OVERRIDDEN_TP_DEFAULTS = Object.freeze({ nat: 'UA', ua_military_obligation: 'no' });
+const OVERRIDDEN_TP_DEFAULTS = Object.freeze({ citizenships: ['UA'], ua_military_obligation: 'no' });
 const MALFORMED_RESPONSES = Object.freeze([
-  null, undefined, 'text', 7, [], { [TP_TOPIC]: ['nat'] }, { [TP_TOPIC]: { nat: 3 } }, { [TP_TOPIC]: null },
+  null, undefined, 'text', 7, [], { [TP_TOPIC]: ['nat'] }, { [TP_TOPIC]: { nat: 3 } }, { [TP_TOPIC]: { citizenships: [3] } }, { [TP_TOPIC]: null },
 ]);
 
 const buildRules = () => ({
@@ -62,4 +64,21 @@ test('the pilot switch on keeps every topic', () => {
   const rules = pilotRules();
   applyPilotSwitch(rules, true, isAuthorityTopic);
   assert.equal(rules.topics.length, pilotRules().topics.length);
+});
+
+const ASKED_ON_TOPIC_LIST = ['citizenships'];
+const OVERRIDE_WITH_CITIZENSHIP = Object.freeze({ citizenships: ['UA'], ua_military_obligation: 'no' });
+const OVERRIDE_WITH_DEGREE = Object.freeze({ degree: 'voc', bc_job_offer: 'yes' });
+
+test('an operator override that carries the citizenships is applied to the topic but never defaulted', () => {
+  const rules = JSON.parse(readFileSync(join(MODULE_DIR, 'data', 'rules.v1.json'), 'utf8'));
+  applyDefaultOverrides(rules, { [TP_TOPIC]: OVERRIDE_WITH_CITIZENSHIP });
+  assert.deepEqual(engine.findTopic(rules, TP_TOPIC).defaults, OVERRIDE_WITH_CITIZENSHIP);
+  assert.deepEqual(engine.defaultFactsFor(rules, TP_TOPIC, {}, ASKED_ON_TOPIC_LIST), { ua_military_obligation: 'no' });
+});
+
+test('an operator override that carries another profile fact (the degree) still applies', () => {
+  const rules = JSON.parse(readFileSync(join(MODULE_DIR, 'data', 'rules.v1.json'), 'utf8'));
+  applyDefaultOverrides(rules, { 'eu-blue-card': OVERRIDE_WITH_DEGREE });
+  assert.deepEqual(engine.defaultFactsFor(rules, 'eu-blue-card', {}, ASKED_ON_TOPIC_LIST), OVERRIDE_WITH_DEGREE);
 });

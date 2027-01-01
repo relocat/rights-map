@@ -22,6 +22,12 @@ const PROBE_VALUE = '1';
 export const TYPE_ENUM = 'enum';
 /** Fact type of a yes/no value. */
 export const TYPE_BOOL = 'bool';
+/** Fact type of a list of option codes, such as the visitor's citizenships. */
+export const TYPE_LIST = 'list';
+/** Most citizenships a visitor can list; the `citizenships` fact's `max_items` in the rules file equals it (pinned by tests). */
+export const CITIZENSHIPS_MAX = 4;
+/** Fewest entries a list fact accepts when its definition names no `min_items`. */
+const DEFAULT_LIST_MIN_ITEMS = 1;
 const TYPE_MONTH = 'month';
 /** Fact type of a four-digit year. */
 export const TYPE_YEAR = 'year';
@@ -62,8 +68,18 @@ function isOptionCode(fact, value) {
   return Array.isArray(fact.options) && fact.options.some(([code]) => code === value);
 }
 
+/** @returns {boolean} True when `value` is a duplicate-free array of option codes within the fact's size limits. */
+function isValidList(fact, value) {
+  if (!Array.isArray(value)) return false;
+  const minItems = fact.min_items ?? DEFAULT_LIST_MIN_ITEMS;
+  // A list fact without a size limit accepts nothing (fail closed); the schema requires `max_items`.
+  if (!Number.isInteger(fact.max_items) || value.length < minItems || value.length > fact.max_items) return false;
+  return new Set(value).size === value.length && value.every((code) => typeof code === 'string' && isOptionCode(fact, code));
+}
+
 /** @returns {boolean} True when `value` is acceptable for the fact's type. */
 function isValidValue(fact, value) {
+  if (fact.type === TYPE_LIST) return isValidList(fact, value);
   if (typeof value !== 'string') return false;
   switch (fact.type) {
     case TYPE_ENUM:
@@ -112,6 +128,21 @@ function applyMigrationStep(facts, step) {
   return result;
 }
 
+/**
+ * Converts one stored answer into another fact's answer (a single choice becoming a list).
+ * A value the map does not name, or maps to null, is dropped: guessing would corrupt an answer.
+ */
+function convertFact(facts, step) {
+  const result = {};
+  for (const [factId, value] of Object.entries(facts)) {
+    if (factId !== step.from_fact && factId !== PROTO_KEY) result[factId] = value;
+  }
+  const source = facts[step.from_fact];
+  const isMapped = typeof source === 'string' && step.to_fact !== PROTO_KEY && Object.hasOwn(step.map || {}, source);
+  if (isMapped && step.map[source] !== null) result[step.to_fact] = [...step.map[source]];
+  return result;
+}
+
 /** Keeps only facts the rules define (skips the prototype key). */
 function dropUnknown(facts, rules) {
   const kept = {};
@@ -142,7 +173,7 @@ function applyMigrations(stored, rules) {
   let version = stored.fact_schema;
   for (const step of rules.migrations) {
     if (step.from !== version) continue;
-    facts = applyMigrationStep(facts, step);
+    facts = step.from_fact === undefined ? applyMigrationStep(facts, step) : convertFact(facts, step);
     version = step.to;
   }
   return facts;
@@ -249,6 +280,16 @@ function serializeStored(facts, rules) {
   return JSON.stringify({ fact_schema: rules.fact_schema, facts });
 }
 
+/** Copies a list answer so the store and its callers never share one array. */
+function cloneAnswer(value) {
+  return Array.isArray(value) ? [...value] : value;
+}
+
+/** @returns {object} A copy of `facts` whose list answers are copies too. */
+function cloneFacts(facts) {
+  return Object.fromEntries(Object.entries(facts).map(([factId, value]) => [factId, cloneAnswer(value)]));
+}
+
 /**
  * Creates the fact store.
  * @param {{getItem: Function, setItem: Function, removeItem: Function}|null} storage Web Storage or null.
@@ -268,11 +309,11 @@ export function createFactStore(storage, rules) {
     notify();
   };
 
-  store.facts = () => ({ ...current });
+  store.facts = () => cloneFacts(current);
   store.set = (factId, value) => {
     const fact = findFact(rules, factId);
     if (fact === null || !isValidValue(fact, value)) throw new TypeError(`${MSG_BAD_VALUE}${factId}`);
-    commit({ ...current, [factId]: value });
+    commit({ ...current, [factId]: cloneAnswer(value) });
   };
   store.unset = (factId) => {
     const rest = { ...current };
@@ -282,7 +323,7 @@ export function createFactStore(storage, rules) {
   store.replaceAll = (facts) => {
     const problems = validateFacts(facts, rules);
     if (problems.length > 0) throw new TypeError(problems.join(FACT_ID_SEPARATOR));
-    commit({ ...facts });
+    commit(cloneFacts(facts));
   };
   store.clear = () => {
     current = {};

@@ -33,8 +33,6 @@ const EXTERNAL_LINK_REL = 'noopener noreferrer';
 const SIMPLIFIED = 'simplified';
 const NATURAL_EARTH = 'Natural Earth';
 const GEONAMES = 'GeoNames (CC BY 4.0)';
-const FIND_DISTRICT = 'Find a district';
-const FIND_COUNTRY = 'Find a country';
 const BUCKET_LEGEND_ROWS = 5;
 const LEGEND_ROWS = BUCKET_LEGEND_ROWS + 2;
 const TODAY = '2026-10';
@@ -96,16 +94,19 @@ function mount(callbackOverrides = {}) {
     ...callbackOverrides,
   };
   const root = fakeElement('div');
-  const deps = {
-    common, engine, isDisputed: () => false,
-    modules: { 'authority-metrics': metrics, 'ui-map-districts': districts },
-  };
-  const view = finder.createFinder(root, callbacks, deps);
+  const view = finder.createFinder(root, callbacks, deps());
   return { root, view, calls };
 }
 
+/** Helpers the finder gets from map-app; `modules` holds what sibling modules cannot import. */
+function deps() {
+  return {
+    common, engine, isDisputed: () => false,
+    modules: { 'authority-metrics': metrics, 'ui-map-districts': districts },
+  };
+}
+
 const radios = (root) => findAll(root, (node) => node.attributes.role === 'radio');
-const select = (root) => findAll(root, (node) => node.tag === 'select')[0];
 const legend = (root) => findAll(root, (node) => node.attributes['aria-label'] === 'Legend')[0];
 const live = (root) => findAll(root, (node) => node.attributes.role === 'status')[0];
 const attribution = (root) => findAll(root, (node) => node.attributes.class === 'rm-attribution')[0];
@@ -158,39 +159,40 @@ test('the district legend lists five buckets, no data and unconfirmed with the s
   assert.equal(legend(root).children.length, LEGEND_ROWS);
 });
 
-test('the finder lists every district with its state and selecting one calls onFindDistrict', () => {
-  const { root, view, calls } = mount();
-  view.render(stateFor());
-  const options = select(root).children;
-  assert.equal(options.length, LABELS.size + 1);
-  const texts = options.slice(1).map((option) => option.textContent);
-  assert.deepEqual(texts, [
+// The select itself now lives in the result card header (ui-result-header.test.mjs); the finder
+// only builds its option list.
+test('the finder options list every district with its state, in label order', () => {
+  const { options, isDistricts, placeholder } = finder.buildFinderOptions(deps(), stateFor());
+  assert.equal(isDistricts, true);
+  assert.equal(placeholder, 'Choose a district');
+  assert.deepEqual(options.map((option) => option.text), [
     `Flensburg: ${common.BUCKET_LABELS[1]}`,
     `Kiel: ${common.BUCKET_LABELS[0]}, unconfirmed`,
     'Lübeck: no data',
   ]);
-  select(root).value = '01002';
-  select(root).listeners.change();
-  assert.deepEqual(calls.district, ['01002']);
-  assert.deepEqual(calls.country, []);
+  assert.deepEqual(options.map((option) => option.value), ['01001', '01002', '01003']);
 });
 
 test('the district finder follows the selection and the metric', () => {
-  const { root, view } = mount();
-  view.render(stateFor({ selectedAgs: '01003' }));
-  assert.equal(select(root).value, '01003');
-  view.render(stateFor({ metric: LAST_METRIC }));
-  assert.equal(select(root).children[1].textContent, 'Flensburg: no data');
-  assert.equal(select(root).value, '');
+  assert.equal(finder.buildFinderOptions(deps(), stateFor({ selectedAgs: '01003' })).value, '01003');
+  const moved = finder.buildFinderOptions(deps(), stateFor({ metric: LAST_METRIC }));
+  assert.equal(moved.options[0].text, 'Flensburg: no data');
+  assert.equal(moved.value, '');
 });
 
-test('the label says "Find a district" only in authority mode', () => {
+test('the finder lists countries until an authority topic with districts is chosen', () => {
+  const countries = [{ iso2: 'HU', name: 'Hungary' }, { iso2: 'FR', name: 'France' }];
+  const noDistricts = { collection: null, byAgs: {}, labels: new Map() };
+  const chosen = finder.buildFinderOptions(deps(), stateFor({ topicId: null, countries, selectedIso2: 'HU', districts: noDistricts }));
+  assert.equal(chosen.isDistricts, false);
+  assert.equal(chosen.placeholder, 'Choose a country');
+  assert.deepEqual(chosen.options, [{ value: 'FR', text: 'France' }, { value: 'HU', text: 'Hungary' }]);
+  assert.equal(chosen.value, 'HU');
+});
+
+test('the metric switch is hidden outside authority mode', () => {
   const { root, view } = mount();
-  const label = () => textOf(findAll(root, (node) => node.attributes.for === 'rm-finder-select')[0].children[0]);
-  view.render(stateFor());
-  assert.equal(label(), FIND_DISTRICT);
   view.render(stateFor({ topicId: null, districts: { collection: null, byAgs: {}, labels: new Map() } }));
-  assert.equal(label(), FIND_COUNTRY);
   assert.equal(radios(root).every((button) => button.attributes['aria-checked'] !== undefined), true);
   assert.equal(findAll(root, (node) => node.attributes.role === 'radiogroup')[0].hidden, true);
 });

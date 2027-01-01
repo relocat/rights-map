@@ -2,31 +2,73 @@
   "topic": "eu-blue-card",
   "cases": [
     {
-      "name": "Nothing answered → missing",
+      "name": "Nothing answered → start values colour the result, nothing missing",
       "today": "2026-10",
       "facts": {},
-      "expect": { "statusCounts": {}, "missing": ["degree", "bc_job_offer"] }
+      "expect": { "statusCounts": { "restricted": 25, "blocked": 2, "na": 12 }, "missing": [] }
     },
     {
       "name": "Uni + offer → DE ok",
       "today": "2026-10",
       "facts": { "degree": "uni", "bc_job_offer": "yes" },
       "expect": {
-        "statusCounts": { "ok": 1, "blocked": 2, "unknown": 24, "na": 12 },
-        "statuses": { "DE": "ok", "DK": "blocked", "IE": "blocked", "FR": "unknown", "NO": "na" }
+        "statusCounts": { "ok": 25, "blocked": 2, "na": 12 },
+        "statuses": { "DE": "ok", "DK": "blocked", "IE": "blocked", "FR": "ok", "NO": "na" }
       }
     },
     {
       "name": "Vocational + offer → DE restricted",
       "today": "2026-10",
       "facts": { "degree": "voc", "bc_job_offer": "yes" },
-      "expect": { "statuses": { "DE": "restricted" }, "levers": { "degree": { "uni": 1 } } }
+      "expect": { "statuses": { "DE": "restricted" }, "levers": { "degree": { "uni": 25 } } }
     },
     {
       "name": "Uni, no offer → DE restricted",
       "today": "2026-10",
       "facts": { "degree": "uni", "bc_job_offer": "no" },
-      "expect": { "statuses": { "DE": "restricted" }, "levers": { "bc_job_offer": { "yes": 1 } } }
+      "expect": { "statuses": { "DE": "restricted" }, "levers": { "bc_job_offer": { "yes": 25 } } }
+    },
+    {
+      "name": "FR uni + offer → ok",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "yes" },
+      "expect": { "statuses": { "FR": "ok" } }
+    },
+    {
+      "name": "PL vocational + offer → restricted",
+      "today": "2026-11",
+      "facts": { "degree": "voc", "bc_job_offer": "yes" },
+      "expect": { "statuses": { "PL": "restricted" } }
+    },
+    {
+      "name": "SE uni, no offer → restricted",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "no" },
+      "expect": { "statuses": { "SE": "restricted" } }
+    },
+    {
+      "name": "DK stays blocked (opt-out)",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "yes" },
+      "expect": { "statuses": { "DK": "blocked" } }
+    },
+    {
+      "name": "Non-EU covered country → na",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "yes" },
+      "expect": { "statuses": { "CH": "na" } }
+    },
+    {
+      "name": "Second-state and fast-PR tips shown with uni + offer",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "yes" },
+      "expect": { "tipsInclude": ["bc-tip-second-state", "bc-tip-fast-pr"] }
+    },
+    {
+      "name": "Second-state tip hidden without an offer",
+      "today": "2026-11",
+      "facts": { "degree": "uni", "bc_job_offer": "no" },
+      "expect": { "tipsExclude": ["bc-tip-second-state", "bc-tip-fast-pr"] }
     },
     {
       "name": "B1 tip shown below B1",
@@ -51,6 +93,18 @@
       "today": "2026-10",
       "facts": { "degree": "uni", "bc_job_offer": "yes", "passport": "valid", "passport_until": "2028-04" },
       "expect": { "checks": [] }
+    },
+    {
+      "name": "LU vocational + offer → not researched",
+      "today": "2026-12",
+      "facts": { "degree": "voc", "bc_job_offer": "yes" },
+      "expect": { "statuses": { "LU": "unknown" } }
+    },
+    {
+      "name": "LU no degree, no offer → conditions missing",
+      "today": "2026-12",
+      "facts": { "degree": "none", "bc_job_offer": "no" },
+      "expect": { "statuses": { "LU": "restricted" } }
     }
   ]
 }

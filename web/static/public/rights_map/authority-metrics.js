@@ -48,11 +48,14 @@ export function publishableValue(value) {
  * Months a time figure represents on the map: the upper bound, because an open-ended or ranged
  * figure must not understate the wait (the same number drives the card and the passport warning).
  * @param {object|undefined} rawValue a `times.*` entry
+ * An upper-only figure ("up to hi months") has no `lo`; its `hi` is the number, the limit the source states.
  * @returns {number|null} `hi ?? lo`, or null when there is no usable number
  */
 export function metricMonths(rawValue) {
   const value = publishableValue(rawValue);
-  if (!value || value.src === SRC_NONE || !Number.isFinite(value.lo)) return null;
+  if (!value || value.src === SRC_NONE) return null;
+  if (value.upper_only === true) return Number.isFinite(value.hi) ? value.hi : null;
+  if (!Number.isFinite(value.lo)) return null;
   return Number.isFinite(value.hi) ? value.hi : value.lo;
 }
 

@@ -6,16 +6,23 @@
 // (siblings have no import statements) and hands each its dependencies.
 //
 // Privacy: answers live in the fact store (localStorage) and are used only
-// by the in-browser engine. Requests are for static files only; no request
-// URL, console message or error text ever contains an answer.
+// by the in-browser engine. Requests are for static files and the default
+// answers file, plus, only when the host page enables them, the disputed-status
+// and community figures reads, rule reports, shared experiences and the
+// topic-open counter. None of them sends a stored answer, and no request URL,
+// console message or error text ever contains one.
 
 const ROOT_ID = 'rights-map';
+/** Server-rendered "Imprint · Privacy" links; the top bar adopts this element (legal requirement: always visible). */
+const LEGAL_STRIP_ID = 'rm-legal-strip';
 const MODULE_NAMES = Object.freeze([
-  'engine', 'factset-store', 'geo-render', 'pow', 'report-client', 'experience-client', 'status-client', 'community-client', 'ui-authority-community', 'ui-report', 'ui-proof-ahead', 'ui-experience', 'ui-common', 'ui-topbar', 'ui-map',
-  'ui-map-gestures', 'ui-map-area', 'ui-map-detail', 'ui-map-labels', 'ui-wizard', 'ui-wizard-profile', 'ui-wizard-situation',
-  'ui-wizard-answers', 'ui-fact-controls', 'ui-detail', 'ui-finder',
-  'authority-metrics', 'ui-map-districts', 'ui-map-controls', 'ui-authority', 'ui-wizard-requirements', 'ui-sources',
+  'engine', 'factset-store', 'geo-render', 'pow', 'report-client', 'experience-client', 'status-client', 'topic-stats-client', 'community-client', 'ui-authority-community', 'ui-authority-notes', 'ui-report', 'ui-proof-ahead', 'ui-experience', 'ui-common', 'ui-topbar', 'ui-map',
+  'ui-map-gestures', 'ui-map-area', 'ui-map-detail', 'ui-map-labels', 'ui-wizard', 'ui-wizard-profile', 'ui-wizard-situation', 'ui-citizenship', 'ui-shared-answers',
+  'ui-wizard-answers', 'ui-wizard-header', 'ui-fact-controls', 'ui-fact-list', 'ui-fact-switch', 'ui-fact-slider', 'ui-detail', 'ui-finder',
+  'authority-metrics', 'ui-map-districts', 'ui-map-controls', 'ui-authority', 'ui-wizard-requirements', 'ui-wizard-origin', 'ui-result-tips', 'ui-result-header', 'ui-next-step', 'ui-result', 'ui-sheet-pill', 'ui-sources',
 ]);
+/** The two modules the footer's "Site links" button needs; loaded on their own, ahead of the rules and the rest. */
+const SITE_LINKS_MODULE_NAMES = Object.freeze(['ui-common', 'ui-site-links']);
 const RULES_PATH = 'data/rules.v1.json';
 // Operator-edited default answers per topic. Served by the site (not as a static file), and fetched
 // without any parameter but the cache buster: no answer is ever sent.
@@ -38,7 +45,11 @@ const STRINGS = Object.freeze({
   rulesFailed: 'Rules could not be loaded.',
   retry: 'Retry',
   answersLoaded: 'Answers loaded.',
+  resultLabel: 'Your result',
 });
+// The result card keeps the legacy rm-detail class so it inherits the right-column card rules.
+const RESULT_CLASS = 'rm-detail rm-result';
+const SHEET_RESULT_CLASS = 'rm-sheet-result';
 const RETRY_PARAMETER = 'retry';
 // Value the shell's data-reports-enabled attribute carries while the reports feature is switched on.
 const REPORTS_ENABLED_VALUE = 'true';
@@ -47,6 +58,8 @@ const EXPERIENCES_ENABLED_VALUE = 'true';
 const COMMUNITY_ENABLED_VALUE = 'true';
 // Same convention for data-de-pilot-enabled (the pilot switch).
 const DE_PILOT_ENABLED_VALUE = 'true';
+// Same convention for data-topic-stats-enabled (the anonymous topic-open counter switch).
+const TOPIC_STATS_ENABLED_VALUE = 'true';
 const REGION_DISPLAY_LOCALE = 'en';
 // Duplicated on purpose: sibling modules cannot import each other without losing the ?v= cache
 // buster, so this value is kept in sync with engine.js and pinned by tests/js/rights_map/shared-constants.test.mjs.
@@ -80,9 +93,14 @@ async function fetchJson(url) {
   return response.json();
 }
 
+/** True for a stored answer shape: one code, or a list of codes. */
+function isAnswerValue(value) {
+  return typeof value === 'string' || (Array.isArray(value) && value.every((code) => typeof code === 'string'));
+}
+
 /**
  * Replaces `topic.defaults` with the operator's values for every topic the overrides name. An
- * entry that is not an object of string answers is ignored, so a malformed response can never
+ * entry that is not an object of answers (a code, or a list of codes) is ignored, so a malformed response can never
  * break the map; the rules-file defaults then stay in force for that topic.
  * @param {{topics: Array<{id: string, defaults?: Object}>}} rules  Mutated in place.
  * @param {unknown} overrides  Parsed `/map/defaults.json`: `{topicId: {factId: code}}`.
@@ -92,7 +110,7 @@ export function applyDefaultOverrides(rules, overrides) {
   for (const topic of rules.topics) {
     const entry = Object.hasOwn(overrides, topic.id) ? overrides[topic.id] : null;
     const isAnswerMap = entry !== null && typeof entry === 'object' && !Array.isArray(entry)
-      && Object.values(entry).every((value) => typeof value === 'string');
+      && Object.values(entry).every(isAnswerValue);
     if (isAnswerMap) topic.defaults = entry;
   }
 }
@@ -183,6 +201,21 @@ async function importModules(staticBase, version, retryCount) {
   return Object.fromEntries(MODULE_NAMES.map((name, index) => [name, loaded[index]]));
 }
 
+/**
+ * Turns the page's visible footer into the "Site links" panel. It runs before the rules and the other modules
+ * load, and by itself: the Imprint, Privacy and Terms links must stay reachable when the rules fail to load,
+ * a module is blocked, or the app throws. On any load failure here the footer simply stays visible.
+ */
+async function mountSiteLinks(staticBase, version) {
+  const moduleBase = new URL(staticBase, document.baseURI).href;
+  try {
+    const [common, siteLinks] = await Promise.all(SITE_LINKS_MODULE_NAMES.map((name) => import(`${moduleBase}${name}.js?v=${version}`)));
+    siteLinks.createSiteLinks(common, document);
+  } catch (error) {
+    if (!isLoadFailure(error)) throw error;
+  }
+}
+
 /** Plain DOM here: this banner must work even when the helper modules failed to load. */
 function bannerElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -201,38 +234,66 @@ function showRulesBanner(root, onRetry) {
   root.append(banner);
 }
 
-/** Creates the six panels around the template's .rm-map and returns them by name. */
-function mountPanels(root, common) {
+/** Creates the five panels around the template's .rm-map and returns them by name. */
+function mountPanels(root, common, sheetPill) {
   const { h } = common;
+  const { PANEL_IDS, SHEET_VIEW } = sheetPill;
   const mapElement = root.querySelector('.rm-map');
   const panels = {
     topbar: h('header', { cls: 'rm-topbar' }),
-    wizard: h('section', { cls: 'rm-wizard' }),
+    pill: h('div', { cls: 'rm-sheet-pill-row', attrs: { hidden: true } }),
+    wizard: h('section', { cls: 'rm-wizard', attrs: { id: PANEL_IDS[SHEET_VIEW.answers] } }),
     map: mapElement,
     finder: h('div', { cls: 'rm-finder-cluster' }),
-    detail: h('aside', { cls: 'rm-detail', attrs: { hidden: true } }),
-    authority: h('aside', { cls: 'rm-detail rm-authority-card', attrs: { hidden: true } }),
+    result: h('aside', { cls: RESULT_CLASS, attrs: { id: PANEL_IDS[SHEET_VIEW.result], hidden: true, 'aria-label': STRINGS.resultLabel } }),
   };
-  mapElement.before(panels.topbar, panels.wizard);
-  mapElement.after(panels.finder, panels.detail, panels.authority);
+  mapElement.before(panels.topbar, panels.pill, panels.wizard);
+  mapElement.after(panels.finder, panels.result);
   return panels;
+}
+
+/** Deps for the answers card: the fact controls and the wizard views. */
+function buildWizardDeps(deps) {
+  const m = deps.modules;
+  return {
+    ...deps,
+    factControls: m['ui-fact-controls'].createFactControls(deps.common, deps.engine, m['ui-fact-list'].createListControl(deps.common), m['ui-fact-switch'], m['ui-fact-slider']),
+    parts: {
+      createSummaryTips: m['ui-result-tips'].createSummaryTips,
+      createSituation: m['ui-wizard-situation'].createSituation,
+      createProfile: m['ui-wizard-profile'].createProfile,
+      editableProfileFacts: m['ui-wizard-profile'].editableProfileFacts,
+      citizenship: m['ui-citizenship'],
+      createSharedAnswers: m['ui-shared-answers'].createSharedAnswers,
+      createWizardHeader: m['ui-wizard-header'].createWizardHeader,
+      createAnswerActions: m['ui-wizard-answers'].createAnswerActions,
+      createAnswerNotice: m['ui-wizard-answers'].createAnswerNotice,
+    },
+  };
+}
+
+/** Deps for the result card: the view factories it composes into its slots. */
+function buildResultDeps(deps) {
+  const m = deps.modules;
+  return {
+    ...deps,
+    parts: {
+      createResultHeader: m['ui-result-header'].createResultHeader,
+      createSummaryTips: m['ui-result-tips'].createSummaryTips,
+      createRequirements: m['ui-wizard-requirements'].createRequirements,
+      createNextStep: m['ui-next-step'].createNextStep,
+      createOrigin: m['ui-wizard-origin'].createOrigin,
+      createTips: m['ui-result-tips'].createTips,
+      createDetail: m['ui-detail'].createDetail,
+      createAuthorityCard: m['ui-authority'].createAuthorityCard,
+    },
+  };
 }
 
 function createViews(panels, callbacks, deps) {
   const m = deps.modules;
   // The map receives the button (it sits beside the zoom group); the finder's legend block becomes its panel.
   const sources = m['ui-sources'].createSources(deps.common, panels.map.parentElement);
-  const factControls = m['ui-fact-controls'].createFactControls(deps.common, deps.engine);
-  const wizardDeps = {
-    ...deps,
-    factControls,
-    parts: {
-      createSituation: m['ui-wizard-situation'].createSituation,
-      createRequirements: m['ui-wizard-requirements'].createRequirements,
-      createProfile: m['ui-wizard-profile'].createProfile,
-      createAnswerActions: m['ui-wizard-answers'].createAnswerActions,
-    },
-  };
   const mapDeps = {
     ...deps,
     geo: m['geo-render'],
@@ -250,22 +311,31 @@ function createViews(panels, callbacks, deps) {
   const finder = m['ui-finder'].createFinder(panels.finder, callbacks, deps);
   sources.attach(finder.legendBlock);
   return {
-    topbar: m['ui-topbar'].createTopbar(panels.topbar, callbacks, deps),
-    wizard: m['ui-wizard'].createWizard(panels.wizard, callbacks, wizardDeps),
+    topbar: m['ui-topbar'].createTopbar(panels.topbar, callbacks, { ...deps, legalStrip: document.getElementById(LEGAL_STRIP_ID) }),
+    pill: m['ui-sheet-pill'].createSheetPill(panels.pill, callbacks, deps),
+    wizard: m['ui-wizard'].createWizard(panels.wizard, callbacks, buildWizardDeps(deps)),
     map: m['ui-map'].createMap(panels.map, callbacks, mapDeps),
     finder,
-    detail: m['ui-detail'].createDetail(panels.detail, callbacks, deps),
-    authority: m['ui-authority'].createAuthorityCard(panels.authority, callbacks, deps),
+    result: m['ui-result'].createResult(panels.result, callbacks, buildResultDeps(deps)),
   };
 }
 
-function createInitialState(rules, store, common) {
+/**
+ * The app state before the first render. No topic is open and nothing restores one (not the store, not the address), so a
+ * locked topic can never be on screen at page load; a feature that restores a topic must go through `lockedTopicExit`.
+ * @param {object} rules parsed rules
+ * @param {{facts: function, isPersistent: boolean}} store the fact store
+ * @param {object} common helpers from ui-common.js
+ * @param {{SHEET_VIEW: object}} sheetPill the sheet-pill module
+ * @returns {object} the state
+ */
+export function createInitialState(rules, store, common, sheetPill) {
   return {
     rules, manifest: null, geo: null, geoStatus: common.GEO_STATUS.LOADING, topicId: null, step: common.STEP_TOPIC,
     selectedIso2: null, result: null, today: formatMonth(new Date()), facts: store.facts(),
-    isPersistent: store.isPersistent, profileOpen: false, forgetPending: false, answersNotice: null,
+    isPersistent: store.isPersistent, profileOpen: false, menuOpen: false, forgetPending: false, answersNotice: null,
     countryNames: buildCountryNames(rules, null), countries: [], disputed: {}, community: {},
-    metric: DEFAULT_METRIC, selectedAgs: null, revealAgs: null, authorityResult: null,
+    metric: DEFAULT_METRIC, selectedAgs: null, revealAgs: null, authorityResult: null, sheetView: sheetPill.SHEET_VIEW.answers,
     districts: { status: common.GEO_STATUS.LOADING, collection: null, authorities: null, byAgs: {}, labels: new Map() },
   };
 }
@@ -388,11 +458,27 @@ function evaluateSelectedAuthority(app) {
   });
 }
 
+/**
+ * The state changes that take an open topic back to the topic list because it is locked (it needs the citizenship and
+ * none is set). The ONE guard for every path that could leave a locked topic on screen: removing the last citizenship,
+ * forgetting the answers, loading a file without one. While the profile page is open the visitor is editing that very
+ * answer, so the exit waits for the page to close.
+ * @param {object} modules the loaded sibling modules
+ * @param {object} state app state (`rules`, `facts`, `topicId`, `profileOpen`)
+ * @returns {?object} the changes to apply, or null when the open topic may stay
+ */
+export function lockedTopicExit(modules, state) {
+  if (state.topicId === null || state.profileOpen) return null;
+  const topic = modules.engine.findTopic(state.rules, state.topicId);
+  if (!modules['ui-citizenship'].isTopicLocked(modules.engine, state.rules, topic, state.facts)) return null;
+  return { topicId: null, step: modules['ui-common'].STEP_TOPIC, sheetView: modules['ui-sheet-pill'].SHEET_VIEW.answers, selectedAgs: null };
+}
+
 /** Wires state, store, views and the keyboard handler; resolves when the geo pack has loaded. */
 function createApp(root, rules, modules, settings) {
   const store = modules['factset-store'].createFactStore(browserStorage(), rules);
   const common = modules['ui-common'];
-  const state = createInitialState(rules, store, common);
+  const state = createInitialState(rules, store, common, modules['ui-sheet-pill']);
   const app = {
     state, store, common, modules, loadGeo: createGeoLoader(settings), fetchJson, views: null,
     isLoadingDistricts: false,
@@ -405,18 +491,29 @@ function createApp(root, rules, modules, settings) {
   app.update = (changes) => {
     Object.assign(state, changes);
     state.facts = store.facts();
+    const exit = lockedTopicExit(modules, state);
+    if (exit !== null) Object.assign(state, exit);
     state.result = state.topicId ? modules.engine.evaluate(rules, state.topicId, state.facts, state.today) : null;
     state.authorityResult = evaluateSelectedAuthority(app);
+    root.classList.toggle(SHEET_RESULT_CLASS, modules['ui-sheet-pill'].isResultSheetShown(state));
     Object.values(app.views).forEach((view) => view.render(state));
+    // After the render: the step change moves focus to the heading, and the visitor must land on the field that unlocks the topic.
+    // Not while the ⋯ menu is open (Load answers): it floats over that field, so focus stays in the menu, where the visitor
+    // is working and the "Answers loaded" notice stays readable; closing the menu returns focus to the ⋯ button as usual.
+    if (exit !== null && !state.menuOpen) app.views.wizard.focusCitizenshipEditor();
   };
-  const callbacks = createCallbacks(app, modules);
+  const topicCounter = modules['topic-stats-client'].resolveTopicCounter({
+    isSwitchOn: settings.isTopicStatsSwitchOn, rawRetentionDays: settings.rawRequestLogRetentionDays,
+  });
+  const callbacks = createCallbacks(app, modules, createTopicOpenReporter(modules, settings, topicCounter));
   callbacks.onRetryGeo = () => loadGeoPack(app);
   callbacks.onRetryDistricts = () => loadDistrictLayer(app, modules.engine.findTopic(rules, state.topicId));
-  app.views = createViews(mountPanels(root, modules['ui-common']), callbacks, {
+  app.views = createViews(mountPanels(root, modules['ui-common'], modules['ui-sheet-pill']), callbacks, {
     common: modules['ui-common'], engine: modules.engine, modules, loadGeo: app.loadGeo,
     reportsEnabled: settings.reportsEnabled, openReport: createReportOpener(modules, settings),
     experiencesEnabled: settings.experiencesEnabled, openExperience: createExperienceOpener(modules, settings),
-    isDisputed: modules['status-client'].isDisputed,
+    isDisputed: modules['status-client'].isDisputed, nextTopicUrl: settings.nextTopicUrl, findHelpUrl: settings.findHelpUrl, topicStatsEnabled: topicCounter.isEnabled,
+    requestLogRetentionDays: topicCounter.requestLogRetentionDays,
     today: Date.now(), staleAfterDays: settings.staleAfterDays,
   });
   store.subscribe(() => app.update({}));
@@ -432,58 +529,121 @@ function createApp(root, rules, modules, settings) {
   return loadGeoPack(app);
 }
 
-function createCallbacks(app, modules) {
+/** The counter's reporter; `topicCounter.isEnabled` already folds in the fail-closed retention check. */
+function createTopicOpenReporter(modules, settings, topicCounter) {
+  return modules['topic-stats-client'].createTopicOpenReporter({
+    isEnabled: topicCounter.isEnabled, url: settings.topicOpenUrl,
+  });
+}
+
+/**
+ * Remembers which topics were already opened in this page view. Memory only: nothing is stored, so a
+ * reload starts afresh.
+ * @returns {{markFirstOpen: function(string): boolean}} `markFirstOpen` is true only the first time per topic id
+ */
+export function createOpenedTopics() {
+  const opened = new Set();
+  return {
+    markFirstOpen(topicId) {
+      if (opened.has(topicId)) return false;
+      opened.add(topicId);
+      return true;
+    },
+  };
+}
+
+/**
+ * The view callbacks.
+ * @param {object} app `{store, state, common, update, views}`
+ * @param {object} modules the loaded sibling modules
+ * @param {{report: function(string): void}} topicOpenReporter counts a topic open
+ * @returns {Object<string, function>}
+ */
+export function createCallbacks(app, modules, topicOpenReporter) {
   const { store, state } = app;
   const { engine } = modules;
+  const { SHEET_VIEW, initialSheetView } = modules['ui-sheet-pill'];
   const update = (changes) => app.update(changes);
   const { rules } = state;
   const { serializeExport, parseExport, FactSetImportError } = modules['factset-store'];
   const { NOTICE_KIND, STEP_TOPIC, STEP_SITUATION } = app.common;
   const notice = (kind, text) => ({ kind, text });
-  return {
-    onPickTopic: (topicId) => {
-      // Once per open, before the first render of step 2, so the map starts coloured. Not in
-      // `update`: a visitor who clears a fact later in the visit must not get the default back.
-      const defaults = modules.engine.defaultFactsFor(rules, topicId, store.facts());
+  // Closing the menu also clears its notice: the notice is shown in the menu only, and is about the last action in it.
+  const closeMenu = { menuOpen: false, forgetPending: false, answersNotice: null };
+  // The profile is a page of the answers card, not a place of its own: leaving the card's current context (another
+  // topic, the topic list, the phone's result sheet) closes it, so a later return never lands on a stale page.
+  const closeProfile = { profileOpen: false };
+  const openedTopics = createOpenedTopics();
+  // Facts the visitor sets on the topic list: a topic never defaults them and they never make its sheet open on the result.
+  const askedOnTopicList = [modules['ui-citizenship'].CITIZENSHIPS_FACT_ID];
+  /** Opens a topic on step 2 from the topic list. */
+  const openTopic = (topicId) => {
+    // A locked topic never opens: nothing is written or counted, and focus goes to the field that unlocks it.
+    if (modules['ui-citizenship'].isTopicLocked(engine, rules, engine.findTopic(rules, topicId), store.facts())) {
+      app.views.wizard.focusCitizenshipEditor();
+      return;
+    }
+    // Once per topic and page view, before the first render of step 2, so the map starts coloured. Not in
+    // `update`: a visitor who clears a fact later in the visit must not get the default back. Not on every
+    // open either: going back to the list and into the topic again must neither write defaults the visitor
+    // never chose nor inflate the topic-open count.
+    const topic = engine.findTopic(rules, topicId);
+    // Judged before the defaults are written below: they are not the visitor's answers.
+    const sheetView = initialSheetView(store.facts(), engine.topicFactIds(rules, topic), topic.defaults, askedOnTopicList);
+    if (openedTopics.markFirstOpen(topicId)) {
+      const defaults = modules.engine.defaultFactsFor(rules, topicId, store.facts(), askedOnTopicList);
       for (const [factId, value] of Object.entries(defaults)) store.set(factId, value);
-      const topic = engine.findTopic(rules, topicId);
-      const isAuthority = engine.isAuthorityTopic(topic);
-      update({
-        topicId, step: STEP_SITUATION, answersNotice: null, selectedAgs: null, metric: DEFAULT_METRIC,
-        ...(isAuthority ? { selectedIso2: null } : {}),
-      });
-      if (isAuthority) loadDistrictLayer(app, topic);
-    },
-    onBack: () => update({ topicId: null, step: STEP_TOPIC, selectedAgs: null }),
-    onSelectDistrict: (selectedAgs) => update({ selectedAgs, revealAgs: null }),
+      topicOpenReporter.report(topicId);
+    }
+    const isAuthority = engine.isAuthorityTopic(topic);
+    update({
+      // No stored answer yet opens the sheet on the answers; after that it opens on the result.
+      topicId, step: STEP_SITUATION, answersNotice: null, selectedAgs: null, metric: DEFAULT_METRIC, sheetView,
+      ...closeMenu, ...closeProfile, ...(isAuthority ? { selectedIso2: null } : {}),
+    });
+    if (isAuthority) loadDistrictLayer(app, topic);
+  };
+  const goBackToTopics = () => update({ topicId: null, step: STEP_TOPIC, sheetView: SHEET_VIEW.answers, selectedAgs: null, ...closeMenu, ...closeProfile });
+  return {
+    onPickTopic: openTopic,
+    onBack: goBackToTopics,
+    onToggleAnswersMenu: () => update(state.menuOpen ? closeMenu : { menuOpen: true, forgetPending: false }),
+    onCloseAnswersMenu: () => update(closeMenu),
+    onShowAnswers: () => update({ sheetView: SHEET_VIEW.answers }),
+    onShowResult: () => update({ sheetView: SHEET_VIEW.result, ...closeProfile }),
+    onSelectDistrict: (selectedAgs) => update({ selectedAgs, revealAgs: null, sheetView: SHEET_VIEW.result }),
     // Only the finder list reveals: a district chosen there may be off-screen, one chosen on the map is not.
-    onFindDistrict: (selectedAgs) => update({ selectedAgs, revealAgs: selectedAgs }),
+    onFindDistrict: (selectedAgs) => update({ selectedAgs, revealAgs: selectedAgs, sheetView: SHEET_VIEW.result }),
     onSetMetric: (metric) => update({ metric }),
     onSetFact: (factId, value) => { state.answersNotice = null; store.set(factId, value); },
     onUnsetFact: (factId) => { state.answersNotice = null; store.unset(factId); },
-    onToggleProfile: () => update({ profileOpen: !state.profileOpen }),
-    onSelectCountry: (selectedIso2) => update({ selectedIso2 }),
+    onOpenProfile: () => update({ profileOpen: true, ...closeMenu }),
+    onCloseProfile: () => update(closeProfile),
+    onSelectCountry: (selectedIso2) => update({ selectedIso2, sheetView: SHEET_VIEW.result }),
     onClose: () => {
       const [previousIso2, previousAgs] = [state.selectedIso2, state.selectedAgs];
+      // A place opens on the result; closing it leaves the sheet on the topic's result (the pill's Edit reaches the answers).
       update({ selectedIso2: null, selectedAgs: null });
       if (previousAgs !== null) app.views.map.focusDistrict(previousAgs);
       else app.views.map.focusCountry(previousIso2);
     },
-    onDownload: () => triggerDownload(serializeExport(store.facts(), rules)),
+    onDownload: () => { triggerDownload(serializeExport(store.facts(), rules)); update(closeMenu); },
     onLoadText: (text) => {
       try {
         const facts = parseExport(text, rules);
+        // The menu stays open (and opens, if a file arrived while it was shut) so the notice has its place.
         state.answersNotice = notice(NOTICE_KIND.OK, STRINGS.answersLoaded);
+        state.menuOpen = true;
         store.replaceAll(facts);
       } catch (error) {
         if (!(error instanceof FactSetImportError)) throw error;
-        update({ answersNotice: notice(NOTICE_KIND.ERROR, error.message) });
+        update({ answersNotice: notice(NOTICE_KIND.ERROR, error.message), menuOpen: true });
       }
     },
-    onFileProblem: (text) => update({ answersNotice: notice(NOTICE_KIND.ERROR, text) }),
+    onFileProblem: (text) => update({ answersNotice: notice(NOTICE_KIND.ERROR, text), menuOpen: true }),
     onForgetAsk: () => update({ forgetPending: true }),
     onForgetCancel: () => update({ forgetPending: false }),
-    onForgetConfirm: () => { state.forgetPending = false; state.answersNotice = null; store.clear(); },
+    onForgetConfirm: () => { state.forgetPending = false; state.menuOpen = false; state.answersNotice = null; store.clear(); },
   };
 }
 
@@ -506,6 +666,8 @@ async function loadResources(root, settings, staticBase) {
 }
 
 let isStarted = false;
+/** Set once the footer panel has been asked for; Retry re-enters `start` and must not add a second button. */
+let isSiteLinksRequested = false;
 /** Failed load attempts so far; feeds the cache-busting retry parameter of the module imports. */
 let loadRetryCount = 0;
 
@@ -524,6 +686,9 @@ async function start() {
     experiencesEnabled: root.dataset.experiencesEnabled === EXPERIENCES_ENABLED_VALUE,
     communityEnabled: root.dataset.communityEnabled === COMMUNITY_ENABLED_VALUE, communityUrl: root.dataset.communityUrl,
     isDePilotEnabled: root.dataset.dePilotEnabled === DE_PILOT_ENABLED_VALUE,
+    isTopicStatsSwitchOn: root.dataset.topicStatsEnabled === TOPIC_STATS_ENABLED_VALUE,
+    rawRequestLogRetentionDays: root.dataset.requestLogRetentionDays, topicOpenUrl: root.dataset.topicOpenUrl,
+    nextTopicUrl: root.dataset.nextTopicUrl, findHelpUrl: root.dataset.findHelpUrl,
     statusUrl: root.dataset.statusUrl, staleAfterDays: Number.parseInt(root.dataset.staleAfterDays, DECIMAL_RADIX),
     reportUrls: { challenge: root.dataset.reportChallengeUrl, submit: root.dataset.reportSubmitUrl },
     experienceUrls: {
@@ -531,6 +696,10 @@ async function start() {
       privacy: root.dataset.experiencePrivacyUrl,
     },
   };
+  if (!isSiteLinksRequested) {
+    isSiteLinksRequested = true;
+    mountSiteLinks(staticBase, version);
+  }
   const resources = await loadResources(root, settings, staticBase);
   if (resources === null) return;
   isStarted = true;

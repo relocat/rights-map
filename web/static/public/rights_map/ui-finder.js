@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025-2026 Ruslan Zykun and Relocat contributors
 //
-// "Find a country" select (the keyboard and screen reader path to every
-// country; on desktop it sits above the detail card), the legend with counts
-// and the attribution line (bottom right), and a visually hidden live region
-// announcing map updates. On an authority topic the same widgets switch to
-// districts: "Find a district", the time-metric radiogroup, the bucket legend
-// and the BKG attribution read from the geo manifest.
+// The legend with counts and the attribution line (bottom right), the time-metric
+// radiogroup, and a visually hidden live region announcing map updates. On an
+// authority topic they switch to districts: the metric radiogroup, the bucket
+// legend and the BKG attribution read from the geo manifest. The country / district
+// select (the keyboard and screen reader path to every place) lives in the result
+// card header (ui-result-header.js); this module only builds its option list.
 
 const STRINGS = Object.freeze({
-  findLabel: 'Find a country',
   placeholder: 'Choose a country',
   legendLabel: 'Legend',
   attribution: 'General information, not legal advice · Borders: Natural Earth · Places: GeoNames (CC BY 4.0) · Grey stripes = not verified yet',
   mapUpdated: 'Map updated: ',
   openReportLabel: 'Open report',
-  findDistrictLabel: 'Find a district',
   districtPlaceholder: 'Choose a district',
   metricGroupLabel: 'Time shown on the map',
   noData: 'No data',
@@ -37,9 +35,6 @@ const LEGEND_KEY_NO_DATA = 'nodata';
 const LEGEND_KEY_UNCONFIRMED = 'unconfirmed';
 const SWATCH_CLASS_PREFIX = 'rm-swatch rm-swatch-';
 const METRIC_OPTION_CLASS = 'rm-metric-option';
-const FINDER_CLASS = 'rm-finder';
-/** Marks the finder in district mode: its option texts are long, so the CSS sizes the card, not the select. */
-const FINDER_DISTRICTS_CLASS = 'rm-finder-districts';
 const TAB_STOP = '0';
 const NO_TAB_STOP = '-1';
 const ARROW_STEP = Object.freeze({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 });
@@ -47,7 +42,7 @@ const SORT_LOCALE = 'en';
 /** Geo manifest key of the district layer; `manifest.layers` carries its licence block. */
 export const DISTRICT_LAYER_KEY = 'l2/DE.json';
 
-/** DOM id of the finder select; the label points at it. */
+/** DOM id of the finder select (rendered by the result card header); its label points at it. */
 export const FINDER_SELECT_ID = 'rm-finder-select';
 
 /**
@@ -280,22 +275,25 @@ function districtOptionTexts(deps, entries) {
   return entries.map(({ label, paint }) => districtAriaLabel(label, paint, strings));
 }
 
-function fillDistrictSelect(select, deps, entries) {
-  const { h } = deps.common;
+/** Option list of the district finder: a placeholder, then one entry per district. */
+function districtFinderOptions(deps, state) {
+  const topic = deps.engine.findTopic(state.rules, state.topicId);
+  const entries = districtEntries(deps, state, topic);
   const texts = districtOptionTexts(deps, entries);
-  select.replaceChildren(
-    h('option', { text: STRINGS.districtPlaceholder, attrs: { value: '' } }),
-    ...entries.map(({ ags }, index) => h('option', { text: texts[index], attrs: { value: ags } })),
-  );
-  return texts.join('\n');
+  return {
+    placeholder: STRINGS.districtPlaceholder,
+    options: entries.map(({ ags }, index) => ({ value: ags, text: texts[index] })),
+    value: state.selectedAgs ?? '',
+  };
 }
 
-function fillSelect(select, deps, countries) {
-  const { h } = deps.common;
-  select.replaceChildren(
-    h('option', { text: STRINGS.placeholder, attrs: { value: '' } }),
-    ...countries.map(({ iso2, name }) => h('option', { text: name, attrs: { value: iso2 } })),
-  );
+/** Option list of the country finder: a placeholder, then every covered country by name. */
+function countryFinderOptions(deps, state) {
+  return {
+    placeholder: STRINGS.placeholder,
+    options: deps.common.sortByName(state.countries).map(({ iso2, name }) => ({ value: iso2, text: name })),
+    value: state.selectedIso2 ?? '',
+  };
 }
 
 /**
@@ -306,7 +304,20 @@ function isDistrictMode(deps, state) {
   return deps.engine.isAuthorityTopic(deps.engine.findTopic(state.rules, state.topicId));
 }
 
-/** Legend, live-region sentence and finder entries of the district map. */
+/**
+ * Entries of the finder select for the current state; the result card header renders them.
+ * @param {{common: object, engine: object, modules: object}} deps injected helpers
+ * @param {object} state app state
+ * @returns {{isDistricts: boolean, placeholder: string, options: Array<{value: string, text: string}>,
+ *   value: string}} `isDistricts` says which place kind the select lists; `value` is the selected entry or ''
+ */
+export function buildFinderOptions(deps, state) {
+  const isDistricts = isDistrictMode(deps, state);
+  const list = isDistricts ? districtFinderOptions(deps, state) : countryFinderOptions(deps, state);
+  return { isDistricts, ...list };
+}
+
+/** Legend and live-region sentence of the district map. */
 function renderDistricts(parts, deps, state) {
   const topic = deps.engine.findTopic(state.rules, state.topicId);
   const entries = districtEntries(deps, state, topic);
@@ -316,22 +327,14 @@ function renderDistricts(parts, deps, state) {
   parts.legend.hidden = false;
   deps.common.rebuild(parts.legend, () => districtLegendItems(legendStrings, topic.colour.buckets_months)
     .map((item) => buildDistrictLegendItem(deps, item)));
-  const optionsKey = districtOptionTexts(deps, entries).join('\n');
-  if (parts.listed.key !== optionsKey) parts.listed.key = fillDistrictSelect(parts.select, deps, entries);
-  parts.select.value = state.selectedAgs ?? '';
   const withData = entries.filter(({ paint }) => paint.bucket !== null).length;
   return `${withData} ${STRINGS.districtsWithData}`;
 }
 
-/** Legend, live-region sentence and finder entries of the country map; null while it is not coloured. */
+/** Legend and live-region sentence of the country map; null while it is not coloured. */
 function renderCountries(parts, deps, state) {
-  const { sortByName, rebuild } = deps.common;
+  const { rebuild } = deps.common;
   parts.metricSwitch.element.hidden = true;
-  if (parts.listed.key !== state.countries) {
-    parts.listed.key = state.countries;
-    fillSelect(parts.select, deps, sortByName(state.countries));
-  }
-  parts.select.value = state.selectedIso2 ?? '';
   const topic = state.topicId ? deps.engine.findTopic(state.rules, state.topicId) : null;
   // An authority topic renders here only while its district layer is still loading:
   // it has no country status labels, so there is no country legend to build yet.
@@ -348,10 +351,9 @@ function renderCountries(parts, deps, state) {
 }
 
 /**
- * Creates the finder, metric switch, legend, attribution and live region.
+ * Creates the metric switch, legend, attribution and live region.
  * @param {HTMLElement} rootElement container to fill
- * @param {{onSelectCountry: function(string): void, onFindDistrict: function(string): void,
- *   onSetMetric: function(string): void}} callbacks
+ * @param {{onSetMetric: function(string): void}} callbacks
  * @param {{common: object, engine: object, modules: object}} deps injected helpers; `modules` holds
  *   authority-metrics and ui-map-districts, which sibling modules cannot import
  * @returns {{render: function(object): void, legendBlock: HTMLElement}} `legendBlock` holds the metric
@@ -359,22 +361,13 @@ function renderCountries(parts, deps, state) {
  */
 export function createFinder(rootElement, callbacks, deps) {
   const { h } = deps.common;
-  const select = h('select', { attrs: { id: FINDER_SELECT_ID } });
-  const findLabel = h('span');
-  const finderCard = h('label', { cls: FINDER_CLASS, attrs: { for: FINDER_SELECT_ID } }, [findLabel, select]);
   const legend = h('ul', { cls: 'rm-legend', attrs: { 'aria-label': STRINGS.legendLabel } });
   const attribution = h('p', { cls: 'rm-attribution' });
   const live = h('p', { cls: 'rm-visually-hidden', attrs: { role: 'status', 'aria-live': 'polite' } });
   const metricSwitch = createMetricSwitch(deps, callbacks);
-  let isDistrictSelect = false;
-  select.addEventListener('change', () => {
-    if (!select.value) return;
-    if (isDistrictSelect) callbacks.onFindDistrict(select.value);
-    else callbacks.onSelectCountry(select.value);
-  });
   const legendBlock = h('div', { cls: 'rm-legend-block' }, [metricSwitch.element, legend, attribution]);
-  rootElement.append(finderCard, legendBlock, live);
-  const parts = { select, legend, metricSwitch, listed: { key: null } };
+  rootElement.append(legendBlock, live);
+  const parts = { legend, metricSwitch };
   let lastAnnouncement = null;
 
   return {
@@ -382,9 +375,6 @@ export function createFinder(rootElement, callbacks, deps) {
     /** @param {object} state app state */
     render(state) {
       const isDistricts = isDistrictMode(deps, state);
-      isDistrictSelect = isDistricts;
-      findLabel.textContent = isDistricts ? STRINGS.findDistrictLabel : STRINGS.findLabel;
-      finderCard.setAttribute('class', isDistricts ? `${FINDER_CLASS} ${FINDER_DISTRICTS_CLASS}` : FINDER_CLASS);
       renderAttribution(deps, attribution, attributionParts(state.manifest, isDistricts));
       const sentence = isDistricts ? renderDistricts(parts, deps, state) : renderCountries(parts, deps, state);
       if (sentence === null || sentence === lastAnnouncement) return;

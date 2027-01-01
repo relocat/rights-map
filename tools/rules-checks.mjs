@@ -12,12 +12,18 @@ export const TAG_REFERENCE = '[reference]';
 export const TAG_CONDITION = '[condition]';
 export const TAG_DEFAULT = '[default]';
 export const TAG_RANGE = '[range]';
+export const TAG_MIGRATION = '[migration]';
+export const TAG_LIST = '[list]';
+export const TAG_SWITCH = '[switch]';
 
 /** Group holding the country codes the map covers (see `groups` in the rules file). */
 const COVERED_GROUP = 'COVERED';
 /** Entries of a topic that carry a `when` condition. */
 const CONDITIONED_COLLECTIONS = ['rules', 'tips', 'checks'];
 const COMPARISON_OPERATORS = new Set(['lt', 'lte', 'gt', 'gte']);
+/** Operators of a condition on a list fact: the stored list holds one code, or any of several codes. */
+const LIST_OPERATORS = new Set(['includes', 'includes_any']);
+const OPERATOR_INCLUDES_ANY = 'includes_any';
 /** Fact types a comparison may be applied to (an enum only when `ordered`). */
 const COMPARABLE_TYPES = new Set(['month', 'year']);
 const MILESTONE_PREFIX = 'milestone:';
@@ -25,7 +31,12 @@ const AUTHORITY_GRANULARITY = 'authority';
 const AUTHORITIES_FILE_KEY = 'authorities_file';
 const ENUM_TYPE = 'enum';
 const BOOL_TYPE = 'bool';
+const LIST_TYPE = 'list';
 const MONTH_TYPE = 'month';
+/** The list fact whose options are the citizenships an origin-citizenship entry may describe. */
+const CITIZENSHIPS_FACT_ID = 'citizenships';
+/** `switch_on` names the "on" option of a switch, so it needs an enum fact with exactly two options. */
+const SWITCH_ON_OPTION_COUNT = 2;
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const YEAR_PATTERN = /^\d{4}$/;
@@ -122,7 +133,7 @@ function checkCountries(rules) {
   return problems;
 }
 
-/** Every rule `detail.sources` and tip `sources` id exists in `sources`. */
+/** Every rule `detail.sources`, tip `sources` and legal-note `sources` id exists in `sources`. */
 function checkSourceReferences(rules) {
   const known = new Set(Object.keys(rules.sources));
   const problems = [];
@@ -131,6 +142,13 @@ function checkSourceReferences(rules) {
       const cited = [...(entry.detail?.sources ?? []), ...(entry.sources ?? [])];
       for (const source of cited) {
         if (!known.has(source)) problems.push(`${TAG_REFERENCE} ${label}: unknown source ${source}`);
+      }
+    }
+    for (const [index, note] of (topic.legal_notes ?? []).entries()) {
+      for (const source of typeof note === 'string' ? [] : note.sources) {
+        if (!known.has(source)) {
+          problems.push(`${TAG_REFERENCE} topic ${topic.id} legal_notes[${index}]: unknown source ${source}`);
+        }
       }
     }
   }
@@ -161,8 +179,37 @@ function isValidComparisonOperand(operand, fact, milestones) {
   return (fact.type === MONTH_TYPE ? MONTH_PATTERN : YEAR_PATTERN).test(operand);
 }
 
+/** `includes` takes one option code; `includes_any` takes a non-empty list of option codes. */
+function isValidListOperand(operator, operand, codes) {
+  if (operator !== OPERATOR_INCLUDES_ANY) return typeof operand === 'string' && codes.has(operand);
+  return Array.isArray(operand) && operand.length > 0 && operand.every((code) => typeof code === 'string' && codes.has(code));
+}
+
+/** Problems with a condition object on a list fact: only `includes` / `includes_any` with option codes. */
+function listConditionProblems(label, fact, condition) {
+  const operators = Object.entries(condition);
+  if (operators.length === 0) return [`${TAG_CONDITION} ${label}: comparison with no operator on ${fact.id}`];
+  const codes = optionCodes(fact);
+  const problems = [];
+  for (const [operator, operand] of operators) {
+    if (!LIST_OPERATORS.has(operator)) {
+      problems.push(`${TAG_CONDITION} ${label}: unknown comparison operator ${operator} on ${fact.id}`);
+    } else if (!isValidListOperand(operator, operand, codes)) {
+      problems.push(`${TAG_CONDITION} ${label}: invalid operand ${JSON.stringify(operand)} for ${operator} on ${fact.id}`);
+    }
+  }
+  return problems;
+}
+
 /** Problems with one `when` value (an allowed-code list or a comparison object). */
 export function conditionProblems(label, fact, condition, milestones) {
+  if (fact.type === LIST_TYPE) {
+    if (isPlainObject(condition)) return listConditionProblems(label, fact, condition);
+    return [`${TAG_CONDITION} ${label}: condition on ${fact.id} must be an includes or includes_any object (a list fact)`];
+  }
+  if (isPlainObject(condition) && Object.keys(condition).some((operator) => LIST_OPERATORS.has(operator))) {
+    return [`${TAG_CONDITION} ${label}: comparison operator includes on ${fact.id}, which is not a list fact`];
+  }
   if (Array.isArray(condition)) {
     const codes = optionCodes(fact);
     return condition
@@ -207,13 +254,26 @@ function checkConditions(rules) {
   return problems;
 }
 
-/** Whether `value` is a legal stored answer for `fact` (option code, month or year). */
+/** Whether `value` is a duplicate-free array of option codes within the list fact's size limits. */
+function isValidListAnswer(fact, value) {
+  if (!Array.isArray(value) || !Number.isInteger(fact.max_items)) return false;
+  const codes = optionCodes(fact);
+  const isSizeValid = value.length >= (fact.min_items ?? 1) && value.length <= fact.max_items;
+  return isSizeValid && new Set(value).size === value.length && value.every((code) => typeof code === 'string' && codes.has(code));
+}
+
+/** Whether `value` is a legal stored answer for `fact` (option code, list of codes, month or year). */
 function isValidDefaultValue(fact, value) {
+  if (fact.type === LIST_TYPE) return isValidListAnswer(fact, value);
+  if (typeof value !== 'string') return false;
   if (fact.type === ENUM_TYPE || fact.type === BOOL_TYPE) return optionCodes(fact).has(value);
   return (fact.type === MONTH_TYPE ? MONTH_PATTERN : YEAR_PATTERN).test(value);
 }
 
-/** Every topic default names a fact the topic may read, with a valid value. */
+/**
+ * Every topic default names a fact the topic may read, with a valid value. A topic never prefills the
+ * visitor's citizenships (they set them on step 1), so a `citizenships` default is a problem in itself.
+ */
 function checkDefaults(rules) {
   const factMap = factsById(rules);
   const problems = [];
@@ -221,9 +281,11 @@ function checkDefaults(rules) {
     const allowed = allowedWhenFacts(topic, factMap);
     for (const [factId, value] of Object.entries(topic.defaults ?? {})) {
       const label = `topic ${topic.id}: default for ${factId}`;
-      if (!allowed.has(factId)) {
+      if (factId === CITIZENSHIPS_FACT_ID) {
+        problems.push(`${TAG_DEFAULT} ${label} is not allowed, the visitor sets citizenships themselves`);
+      } else if (!allowed.has(factId)) {
         problems.push(`${TAG_DEFAULT} ${label}, which the topic does not use`);
-      } else if (typeof value !== 'string' || !isValidDefaultValue(factMap.get(factId), value)) {
+      } else if (!isValidDefaultValue(factMap.get(factId), value)) {
         problems.push(`${TAG_DEFAULT} ${label} has invalid value ${JSON.stringify(value)}`);
       }
     }
@@ -301,6 +363,94 @@ function checkAuthorityTopic(rules, dataDir) {
   return problems;
 }
 
+/** Every list fact has `min_items <= max_items <= number of options` (`min_items` defaults to 1). */
+function checkListLimits(rules) {
+  const problems = [];
+  for (const fact of rules.facts.filter((candidate) => candidate.type === LIST_TYPE)) {
+    const minimum = fact.min_items ?? 1;
+    const isWithinLimits = Number.isInteger(fact.max_items) && minimum <= fact.max_items && fact.max_items <= fact.options.length;
+    if (!isWithinLimits) {
+      problems.push(`${TAG_LIST} fact ${fact.id}: list limits must satisfy min_items <= max_items <= number of options`);
+    }
+  }
+  return problems;
+}
+
+/** `switch_on` appears only on a two-option enum fact and names one of its option codes. */
+function checkSwitchOn(rules) {
+  const problems = [];
+  for (const fact of rules.facts.filter((candidate) => candidate.switch_on !== undefined)) {
+    const options = fact.options ?? [];
+    if (fact.type !== ENUM_TYPE || options.length !== SWITCH_ON_OPTION_COUNT) {
+      problems.push(`${TAG_SWITCH} fact ${fact.id}: switch_on is only allowed on an enum fact with exactly two options`);
+    } else if (!optionCodes(fact).has(fact.switch_on)) {
+      problems.push(`${TAG_SWITCH} fact ${fact.id}: switch_on ${fact.switch_on} is not one of its options`);
+    }
+  }
+  return problems;
+}
+
+/** True for a bool fact, a two-option enum naming `switch_on`, or an ordered enum. */
+function isSwitchOrSliderFact(fact) {
+  if (fact.type === BOOL_TYPE) return true;
+  if (fact.type !== ENUM_TYPE) return false;
+  const isSwitch = fact.switch_on !== undefined && (fact.options ?? []).length === SWITCH_ON_OPTION_COUNT;
+  return isSwitch || fact.ordered === true;
+}
+
+/** `start_unanswered` appears only on switch or slider facts. */
+function checkStartUnanswered(rules) {
+  return rules.facts
+    .filter((fact) => fact.start_unanswered !== undefined && !isSwitchOrSliderFact(fact))
+    .map((fact) => `${TAG_SWITCH} fact ${fact.id}: start_unanswered is only allowed on a bool fact, a two-option enum with switch_on or an ordered enum`);
+}
+
+/** A bool fact is shown as a switch, so it has exactly two options. */
+function checkBoolOptions(rules) {
+  return rules.facts
+    .filter((fact) => fact.type === BOOL_TYPE && (fact.options ?? []).length !== SWITCH_ON_OPTION_COUNT)
+    .map((fact) => `${TAG_SWITCH} fact ${fact.id}: a bool fact needs exactly two options`);
+}
+
+/** Problems with one migration step that turns a single answer into a list answer. */
+function migrationProblems(step, factMap) {
+  const label = `migration step ${step.from}->${step.to}`;
+  const target = factMap.get(step.to_fact);
+  if (target === undefined || target.type !== LIST_TYPE) {
+    return [`${TAG_MIGRATION} ${label}: to_fact ${step.to_fact} is not a list fact in the facts`];
+  }
+  return Object.entries(step.map)
+    .filter(([, codes]) => codes !== null && !isValidListAnswer(target, codes))
+    .map(([oldAnswer]) => `${TAG_MIGRATION} ${label}: map value for ${oldAnswer} does not hold valid codes of ${step.to_fact} within its limits`);
+}
+
+/** Migration steps that carry `from_fact` convert into a real list fact with valid, bounded codes. */
+function checkMigrations(rules) {
+  const factMap = factsById(rules);
+  return rules.migrations.filter((step) => step.from_fact !== undefined).flatMap((step) => migrationProblems(step, factMap));
+}
+
+/** Origin-citizenship entries key a citizenship the visitor can list and cite known sources. */
+function checkOriginCitizenship(rules) {
+  const citizenshipCodes = new Set(
+    rules.facts.filter((fact) => fact.id === CITIZENSHIPS_FACT_ID).flatMap((fact) => fact.options.map(([code]) => code)),
+  );
+  const knownSources = new Set(Object.keys(rules.sources));
+  const problems = [];
+  for (const topic of rules.topics) {
+    for (const [code, entry] of Object.entries(topic.origin_citizenship ?? {})) {
+      const label = `topic ${topic.id} origin_citizenship ${code}`;
+      if (!citizenshipCodes.has(code)) {
+        problems.push(`${TAG_REFERENCE} ${label}: unknown country or group ${code} (not in ${CITIZENSHIPS_FACT_ID})`);
+      }
+      for (const source of entry.sources) {
+        if (!knownSources.has(source)) problems.push(`${TAG_REFERENCE} ${label}: unknown source ${source}`);
+      }
+    }
+  }
+  return problems;
+}
+
 /** Run every cross-reference check on a rules file that already passed the schema. */
 export function rulesCrossChecks(rules, dataDir) {
   return [
@@ -313,5 +463,11 @@ export function rulesCrossChecks(rules, dataDir) {
     ...checkDefaults(rules),
     ...checkRequirements(rules),
     ...checkAuthorityTopic(rules, dataDir),
+    ...checkListLimits(rules),
+    ...checkSwitchOn(rules),
+    ...checkStartUnanswered(rules),
+    ...checkBoolOptions(rules),
+    ...checkMigrations(rules),
+    ...checkOriginCitizenship(rules),
   ];
 }

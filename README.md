@@ -3,7 +3,7 @@
 An interactive map of residence, work and family rights for people who move
 between European countries: pick a country and a topic, and the map shows the
 rules, the authority in charge, the deadlines and the sources. It runs entirely
-in the browser: static files, no account and no tracking.
+in the browser: static files and, as published here, no account and no tracking.
 
 Live: <https://relocat.org/map/>
 

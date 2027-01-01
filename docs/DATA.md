@@ -145,8 +145,8 @@ larger and changes less often than the authorities file. The top level:
 | `notes` | plain-text notes about how the file was compiled |
 | `groups` | named lists of country codes (`EU27`, `COVERED`) that rules refer to |
 | `sources` | the sources rules cite, keyed by id: `label`, an `https://` `url`, and a `kind` of `primary`, `authority` or `news` |
-| `facts` | the questions: each has an `id`, a `scope` (`profile` or `topic`), a `type` (`enum`, `month`, `year` or `bool`), a `label`, and for enums the list of `[code, label]` options |
-| `migrations` | reserved for changes to stored answers; empty today |
+| `facts` | the questions: each has an `id`, a `scope` (`profile` or `topic`), a `type` (`enum`, `month`, `year`, `bool` or `list`), a `label`, and for enums, bools and lists the list of `[code, label]` options |
+| `migrations` | ordered steps that bring answers stored under an older `fact_schema` up to date (see below) |
 | `topics` | the three topics: `ua-tp`, `eu-blue-card` and `de-naturalisation` |
 
 Two kinds of topic exist.
@@ -157,11 +157,44 @@ Two kinds of topic exist.
   `na`, `origin`) and a `detail` with the `reason` shown. A rule that says `ok`,
   `restricted` or `blocked` must list at least one `sources` id and a
   `last_verified` date, unless it is marked `draft`. Topics also have `tips` and
-  `checks` that appear under the same kind of condition.
+  `checks` that appear under the same kind of condition. A tip with
+  `beside_summary` stands beside the count of open countries (on a phone also in
+  the answers view) instead of in the tips list. For the statuses a topic lists
+  in `reason_first`, the reason stands directly under the verdict, before
+  warnings and notes.
 - **Authority topics** (`de-naturalisation`) point to an authorities file with
   `authorities_file` and `country`, define `requirements` the reader can tick
   off, and `colour` (the metrics the map can paint and the month thresholds of
   its colour buckets).
+
+### List facts and the `includes` operator
+
+A fact of type `list` holds several option codes, such as the countries a
+reader holds citizenship of. It carries `options`, `min_items` and `max_items`.
+A stored answer is an array of distinct option codes within those limits; an
+absent or empty list counts as unanswered, like any other fact. A `default` for
+a list fact is an array too.
+
+A condition on a list fact is an object, not a list of codes:
+
+- `{"citizenships": {"includes": "UA"}}` holds when the stored list contains `UA`.
+- `{"citizenships": {"includes_any": ["DE", "AT"]}}` holds when it contains at
+  least one of the codes.
+
+`includes` on a fact that is not a list, and the comparison operators
+(`lt`, `lte`, `gt`, `gte`) on a list, are validation errors.
+
+### Migrations
+
+When `fact_schema` is raised, the browser converts answers stored under the
+older number once, in order. A migration has `from` and `to` numbers and either:
+
+- `rename` (old fact id to new fact id) and `map` (fact id to a map of old value
+  to new value), or
+- `from_fact`, `to_fact` and `map`, which turns the single answer of `from_fact`
+  into the list answer of `to_fact`: each old value maps to the list of codes it
+  becomes, or to `null` to drop the answer. A value the map does not name is
+  dropped too, because guessing would corrupt an answer.
 
 Cross-checks the validator runs on this file: unique ids, every fact, source and
 country a rule names exists, every `when` condition uses a fact the topic reads

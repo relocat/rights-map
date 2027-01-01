@@ -3,7 +3,7 @@
 //
 // Wizard step 2 body: the facts the chosen topic declares in `uses`, grouped
 // by role (About you / Your documents / What you can change), lever badges
-// from the what-if deltas, and the tips below. Facts a topic does not
+// from the what-if deltas. Facts a topic does not
 // declare are never shown here.
 
 const STRINGS = Object.freeze({
@@ -15,13 +15,12 @@ const STRINGS = Object.freeze({
     },
     lever: { heading: 'What you can change', note: 'Badges show how many more countries open if you get there.' },
   }),
-  needAnswers: (labels) =>
-    `Answer ${labels.length} ${labels.length === 1 ? 'question' : 'questions'} to colour the map: ${labels.join(', ')}`,
-  needAnswersForEstimate: (count) => `Answer ${count} ${count === 1 ? 'question' : 'questions'} to see your estimate`,
-  toVerify: 'to verify',
+  // Count only, on ONE line: the unanswered questions already read "Not answered" where they are, so they need no
+  // names here, and a longer sentence would not fit a 320 px card on one line.
+  needAnswers: (count) => `Answer ${count} more ${count === 1 ? 'question' : 'questions'}`,
+  allSet: 'All set — see the result',
 });
 const GROUP_ROLES = Object.freeze(['about', 'documents', 'lever']);
-const TO_VERIFY_TIP_STATUSES = Object.freeze(['draft', 'todo']);
 
 function buildGroup(deps, role, fields) {
   const { h } = deps.common;
@@ -33,18 +32,20 @@ function buildGroup(deps, role, fields) {
   ]);
 }
 
-function buildTips(deps, tips) {
-  const { h } = deps.common;
-  if (tips.length === 0) return null;
-  return h('ul', { cls: 'rm-tips' }, tips.map((tip) => h('li', { cls: 'rm-tip' }, [
-    h('span', { cls: 'rm-tag rm-tag-tip rm-mono', text: tip.tag }),
-    TO_VERIFY_TIP_STATUSES.includes(tip.status)
-      ? h('span', { cls: 'rm-tag rm-tag-soft rm-mono', text: STRINGS.toVerify })
-      : null,
-    h('span', { text: tip.text }),
-  ])));
+/**
+ * The line above the answers on a topic that has required questions: how many are still missing or, once none
+ * is, a short "all set" line. It is always there for such a topic and is one line high in both states (see
+ * rights_map.css), so answering the last question moves nothing.
+ * @param {number} missingCount how many required questions are unanswered
+ */
+function buildPrompt(deps, missingCount) {
+  const isDone = missingCount === 0;
+  return deps.common.h('p', {
+    cls: isDone ? 'rm-prompt-done' : 'rm-prompt', text: isDone ? STRINGS.allSet : STRINGS.needAnswers(missingCount), attrs: { role: 'status' },
+  });
 }
 
+/** The topic's fields of one role, in rules order; a fact that lives on the topic list is not asked here. */
 function buildFields(deps, state, topic, role, callbacks) {
   const fieldContext = {
     rules: state.rules,
@@ -57,6 +58,7 @@ function buildFields(deps, state, topic, role, callbacks) {
   return topic.uses
     .filter((use) => use.role === role)
     .map((use) => deps.engine.factDefinition(state.rules, use.fact))
+    .filter((fact) => !deps.parts.citizenship.isTopicListFact(fact))
     .map((fact) => deps.factControls.buildField(fact, fieldContext))
     .filter(Boolean);
 }
@@ -65,32 +67,27 @@ function buildFields(deps, state, topic, role, callbacks) {
  * Creates the situation (step 2) body.
  * @param {HTMLElement} rootElement container to fill
  * @param {{onSetFact: function, onUnsetFact: function}} callbacks
- * @param {{common: object, engine: object, factControls: object}} deps
+ * @param {{common: object, engine: object, factControls: object, parts: {citizenship: object}}} deps `parts.citizenship`
+ *   names the fact that is asked on the topic list instead
  * @returns {{render: function(object): void}}
  */
 export function createSituation(rootElement, callbacks, deps) {
-  const { h, rebuild } = deps.common;
+  const { rebuild } = deps.common;
   return {
     /** @param {object} state app state; no-op output when no topic is chosen */
     render(state) {
       rootElement.hidden = state.topicId === null;
-      if (rootElement.hidden) return;
+      // Cleared, not just hidden: a stale copy of the last topic's controls would share focus keys with the topic list's.
+      if (rootElement.hidden) { rebuild(rootElement, () => []); return; }
       const topic = deps.engine.findTopic(state.rules, state.topicId);
-      // Named by label: a required question under "What you can change" is otherwise easy to miss.
-      const missingLabels = state.result.missing.map((factId) => deps.engine.factDefinition(state.rules, factId).label);
-      // An authority topic colours districts by time, not by facts, so the prompt promises the estimate.
-      const promptText = deps.engine.isAuthorityTopic(topic)
-        ? STRINGS.needAnswersForEstimate(missingLabels.length)
-        : STRINGS.needAnswers(missingLabels);
+      const missingCount = state.result.missing.length;
+      const hasRequiredFacts = topic.uses.some((use) => deps.engine.factDefinition(state.rules, use.fact)?.required === true);
       rebuild(rootElement, () => [
-        missingLabels.length > 0
-          ? h('p', { cls: 'rm-prompt', text: promptText, attrs: { role: 'status' } })
-          : null,
+        hasRequiredFacts ? buildPrompt(deps, missingCount) : null,
         ...GROUP_ROLES
           .map((role) => [role, buildFields(deps, state, topic, role, callbacks)])
           .filter(([, fields]) => fields.length > 0)
           .map(([role, fields]) => buildGroup(deps, role, fields)),
-        buildTips(deps, state.result.tips),
       ]);
     },
   };

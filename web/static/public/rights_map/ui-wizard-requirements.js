@@ -7,7 +7,7 @@
 // conditional facts, never instructions.
 
 const STRINGS = Object.freeze({
-  checklistHeading: 'Requirements',
+  checklistHeading: 'Requirements vs. your answers',
   estimateHeading: 'Your estimate',
   stateWords: Object.freeze({ met: 'Met', unmet: 'Not met', unanswered: 'Answer to check' }),
   applyNow: 'You can apply now',
@@ -59,7 +59,27 @@ function readableNote(note, formatMonth) {
   return note.replace(MONTH_TOKEN_PATTERN, (month) => formatMonth(month));
 }
 
-function buildRequirement(deps, requirement) {
+/**
+ * The answer to the first fact a requirement checks, as display text: the stored answer, else the start value
+ * the engine judged the row with.
+ * @param {{common: object, engine: object}} deps
+ * @param {{rules: object, facts: object}} state app state
+ * @param {object} topic the authority topic
+ * @param {{id: string}} requirement an evaluated requirement entry
+ * @returns {?string} null for an info item, a fact with neither answer nor start value, or a requirement without a `met` check
+ */
+export function requirementAnswer(deps, state, topic, requirement) {
+  const definition = topic.requirements.find((candidate) => candidate.id === requirement.id);
+  const [factId] = Object.keys(definition?.met ?? {});
+  if (factId === undefined) return null;
+  const fact = deps.engine.factDefinition(state.rules, factId);
+  // The row state is judged with start values filled in, so the answer shown must be that same value.
+  const value = state.facts[factId] ?? deps.engine.implicitValue(fact ?? {});
+  if (value === undefined) return null;
+  return deps.common.formatMonthYear(deps.common.answerLabel(fact, value));
+}
+
+function buildRequirement(deps, requirement, answer) {
   const { h, formatMonthYear } = deps.common;
   const isInfo = requirement.state === STATE_INFO;
   const stateWord = STRINGS.stateWords[requirement.state];
@@ -70,19 +90,29 @@ function buildRequirement(deps, requirement) {
       !isInfo && stateWord ? h('span', { cls: 'rm-requirement-state', text: stateWord }) : null,
       requirement.note ? h('span', { cls: 'rm-note', text: readableNote(requirement.note, formatMonthYear) }) : null,
     ]),
+    answer === null ? null : h('span', { cls: 'rm-requirement-answer rm-mono', text: answer }),
   ]);
 }
 
-function buildChecklist(deps, requirements) {
+function buildChecklist(deps, state, topic) {
   const { h } = deps.common;
+  const requirements = state.result.requirements ?? [];
   return h('section', { cls: 'rm-group rm-checklist' }, [
     h('h3', { cls: 'rm-section-heading', text: STRINGS.checklistHeading }),
-    h('ul', { cls: 'rm-requirements' }, requirements.map((requirement) => buildRequirement(deps, requirement))),
+    h('ul', { cls: 'rm-requirements' }, requirements.map(
+      (requirement) => buildRequirement(deps, requirement, requirementAnswer(deps, state, topic, requirement)),
+    )),
   ]);
 }
 
-/** Estimate of the selected district; a district without a record still yields the earliest application. */
-function estimateFor(deps, state, topic) {
+/**
+ * Estimate of the selected district; a district without a record (or none picked) still yields the earliest application.
+ * @param {{engine: object}} deps
+ * @param {object} state app state
+ * @param {object} topic the authority topic
+ * @returns {object} the engine's estimate
+ */
+export function estimateFor(deps, state, topic) {
   if (state.authorityResult) return state.authorityResult.estimate;
   return deps.engine.evaluateAuthority(state.rules, topic, undefined, { factSet: state.facts, today: state.today }).estimate;
 }
@@ -119,7 +149,7 @@ export function createRequirements(rootElement, callbacks, deps) {
       const topic = state.topicId === null ? null : deps.engine.findTopic(state.rules, state.topicId);
       rootElement.hidden = topic === null || !deps.engine.isAuthorityTopic(topic);
       if (rootElement.hidden) return;
-      rebuild(rootElement, () => [buildEstimate(deps, state, topic), buildChecklist(deps, state.result.requirements ?? [])]);
+      rebuild(rootElement, () => [buildEstimate(deps, state, topic), buildChecklist(deps, state, topic)]);
     },
   };
 }
